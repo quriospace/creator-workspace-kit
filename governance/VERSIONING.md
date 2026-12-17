@@ -23,4 +23,4 @@ Never edit, reuse or move a merged release request or tag. Corrections require a
 
 ## Portfolio
 
-Production selection is maintained in `releases/portfolio.json` alongside release requests. It pins the exact project versions and tags to publish. The build emits a derived public catalogue at `_site/portfolio/portfolio.json`; edit the source selection, never the generated artifact.
+Production selection is maintained in `releases/portfolio.json` alongside release requests. It pins the exact project versions and tags to publish. The build emits a derived public catalogue at `_output/site/portfolio/portfolio.json`; edit the source selection, never the generated artifact.

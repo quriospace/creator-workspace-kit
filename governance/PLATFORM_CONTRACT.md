@@ -1,13 +1,20 @@
-# Creator Workspace Platform Contract v5
+# Creator Workspace Platform Contract v6
 
 ## Layers
 
-- **Platform:** provider-neutral API contracts, runtime composition and shared services; `/api/platform/*`.
-- **Capability:** independently versioned reusable functionality, client packages/UI, server logic, services, build artifacts and declared capability dependencies; `/api/capabilities/<id>/*`.
-- **Project:** complete independent application owning UI, domain/data logic, assets, tests, dependencies, build command and optional APIs; `/api/projects/<id>/*`.
+- **Platform package:** reusable deployment orchestration and artifact validation utilities. Initial package: private local `@creator-workspace/platform`, with separate Preview and Production APIs. Provider-neutral runtime contracts and runtime composition remain in the platform runtime source until deliberately migrated into package exports.
+- **Platform runtime:** reusable request routing, capability composition, security gates and contracts. It is bundled into each independent project Worker where required.
+- **Capability:** independently versioned reusable functionality, client packages/UI, server logic, services, build artifacts and declared capability dependencies.
+- **Project:** complete independent application owning UI, domain/data logic, assets, tests, dependencies, build command and optional APIs.
 - **Hosting adapter:** provider-specific entry point, asset serving and bindings. Cloudflare Workers Static Assets is the current adapter.
 
-Projects and capabilities are both first-class versioned release units. Projects consume capabilities; capabilities may consume other capabilities. Neither may depend on another project or import another unit's implementation through relative source paths.
+Projects do not import the workspace Worker or platform runtime implementation from application source. A project Worker build bundles the required platform runtime modules and only that project's server API and pinned capability server dependency closure.
+
+## Package contract
+
+The first platform package is a modular package with explicit public exports. Preview exports `buildPreview`, `deployPreview`, and `deletePreview`; Production exports `buildProduction` and `deployProduction`. Their private implementation uses a shared mode-parameterized helper under `src/internal`, with mode-specific artifact operations exported only to the deployment modules. It is private and unpublished for now. Preview and Production deployment APIs are separate public entrypoints; shared implementation is private. Do not add a generic public environment switch. Separate packages may be extracted later when independent versioning, ownership, dependency footprint, or release cadence justify them.
+
+Projects own `build:preview`, `build:production`, `deploy:preview` and `deploy:production` scripts. They delegate to root orchestration; root invokes the explicit `platform:build:worker:preview`, `platform:build:worker:production`, `platform:deploy:worker:preview` and `platform:deploy:worker:production` commands. Deployment commands currently require a Creator Workspace checkout. Project application builds remain independently runnable and do not require the platform package.
 
 ## Release and dependency contract
 
@@ -17,29 +24,14 @@ A runtime currently selects one version per capability ID. Conflicting version p
 
 ## Build boundary
 
-A capability is built independently into `_build/capabilities/<id>/`. Its server entry is bundled into a private runtime module; an optional client package is staged for project package resolution. A project builds independently from its own source into `_build/projects/<id>/`, with its UI, manifest and optional self-contained `server.js`.
+All workspace-generated files live under `_output/`, with path definitions centralized in `scripts/build-output-paths.mjs`. Prepared project/capability sources and generated registries live under `_output/source/`; isolated project build workspaces are temporary children of `_output/source/workspaces/`. Capabilities compile into `_output/compiled/capabilities/<id>/`; application builds write directly into `_output/compiled/projects/<id>/`. The application build scripts accept `PROJECT_BUILD_OUTPUT_DIR` and retain `dist/` only as their standalone default. Site composition copies only public files into `_output/site/`; project Worker assembly is written by the platform package into `_output/deployment/<project-id>/`.
 
-Preview and Production have separate source-selection/preparation steps. Both normalize selected source into generated `_src/`, build capabilities before projects, then assemble public project assets, the selected project catalogue and one Worker into `_site/`. The workspace assembler does not compile project source. Generated directories are not sources of truth.
-
-## Home project and routing
-
-`home` is an ordinary registered project. It has its own UI, API, build command, Preview build, release tags and portfolio selection. Its public route is `/`; other projects use `/projects/<id>/` by default. Home has no build-time dependency or special runtime handling: its manifest declares `/`, and the generic project build and asset router serve it. If Home is excluded from the Production portfolio, `/` may return 404; the runtime does not silently include it or choose a replacement.
-
-Home obtains its display model from its own API at `/api/projects/home/`. The API currently returns hard-coded sample content in both build types and the catalogue generated from selected project artifacts.
-
-## Build-type contract
-
-The common build pipeline explicitly supplies `preview` or `production`. Every project server API receives `buildType` in its typed request context; client builds receive `VITE_BUILD_TYPE`. Projects own any build-type-dependent behaviour. Project APIs can also read the selected project catalogue from the same context.
-
-The build type is an application mode, not a privacy/data-source mechanism. Supabase account separation remains the data boundary; data privacy and source-channel integration are separate follow-up work.
+Every project owns static `wrangler.jsonc` and `wrangler.preview.jsonc` files; both starters scaffold them. No Worker config generator is used. Project deployment source preparation requires one project ID. Preview selects that registered project from PR source. Production selects that project's immutable release tag and rejects projects absent from the Production portfolio. Capability preparation resolves only the selected project's transitive pinned dependency closure. The generated standalone runtime registry contains only that project.
 
 ## Runtime and deployment
 
-One workspace Worker serves platform, active capability and project APIs plus static project assets. The runtime reserves `GET /api/platform/health` and `GET /api/projects/<id>/health`. Server modules are bundled privately and never copied into public assets.
+Every project Worker contains its own selected project API, pinned capability server modules, and bundled platform runtime. It serves that project's assets and API without calling the workspace Worker. The workspace Worker build remains a CI/local integration artifact, not a deployment target.
 
-Preview builds the exact prospective PR merge commit. The credentialed deployment job uses trusted tooling/config only and does not execute PR-controlled build scripts with Cloudflare credentials. Production uses immutable project and capability release tags plus the portfolio selection.
+Preview and Production have distinct public package APIs, CLIs, configuration, and authorization checks. The package does not grant credentials. Trusted GitHub workflows and protected environments remain the deployment security boundary; PR-controlled code must never receive deployment credentials. Production requires main-branch source, explicit confirmation, and protected Production environment approval.
 
-The official Cloudflare Playwright MCP is included as a developer endpoint in every isolated PR Preview Worker for ChatGPT integration; it is not a project capability or Production service.
-## Runtime service lifecycle
-
-The Worker creates its API handler once per isolate. The first request initializes the capability dependency graph and each active capability's services once; the resulting composition is cached for that handler isolate. Capability service factories receive only isolate-stable bindings, build type, project catalogue and dependency services. They must not capture a Request or execution context. Route handlers receive a fresh request context on every invocation; request-specific data and mutable state belong in that handler/request scope, not in cached service construction.
+Workspace-wide Preview and Production deployment workflows are retired. Each deployment run targets exactly one project.

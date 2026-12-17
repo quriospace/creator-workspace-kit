@@ -1,29 +1,33 @@
-# PR Preview environment
+# Project Preview environment
 
-This document covers Preview-specific resources, isolation and security. Workflow triggers, validation requirements, runner selection, cleanup and the developer procedure are maintained centrally in [GitHub workflow operations](GITHUB_WORKFLOW.md).
+A project Preview is requested by commenting `/deploy-preview <project-id>` on an open PR. The workflow resolves the exact prospective merge commit, builds only the requested registered project and its pinned capability dependency closure without Cloudflare credentials, validates the artifact with trusted tooling, then deploys that one project. A request for another project is a separate workflow run. Pushes, PR synchronization and validation completion never deploy automatically.
 
 ## Configuration and isolation
 
-- Each PR receives an isolated Worker Preview named `pr-<number>`.
-- PR source is built without Cloudflare credentials; the deploy job checks out trusted configuration.
-- Use Development Supabase public build values and separately provisioned Preview resources only. Never reuse Production credentials or resources.
-- `wrangler.preview.jsonc` owns Preview bindings and variables; `wrangler.jsonc` remains the Production configuration.
-- Preview MCP endpoints are protected by OAuth 2.1 with PKCE; authorization additionally requires Turnstile and the shared Preview passphrase. The Preview AI endpoint remains unauthenticated and has no rate limiting. Use synthetic, disposable, non-sensitive content only.
+- Each selected project has its own Worker identity and PR-scoped Preview.
+- PR-controlled source and its static Preview JSONC config are built without Cloudflare credentials. The deploy job runs trusted validation code that rejects unapproved config fields and bindings before exposing Preview credentials.
+- Preview uses Development Supabase public build values and Development Turnstile settings only. Never reuse Production credentials or resources.
+- Closing a PR triggers cleanup for project Previews requested on that PR.
+- There is no workspace-wide project Worker deployment workflow. The workspace integration build is used for CI/local validation, not deployed as a bulk Preview.
 
-## Integrations
+## Required Preview configuration
 
-The Preview uses Development Supabase values (`DEVELOPMENT_VITE_SUPABASE_URL`, `DEVELOPMENT_VITE_SUPABASE_PUBLISHABLE_KEY`, and `DEVELOPMENT_VITE_TURNSTILE_SITE_KEY`) and the trusted `AI` binding with `AI_ENABLED=true`. Production keeps AI disabled.
+The build consumes `DEVELOPMENT_VITE_SUPABASE_URL`, `DEVELOPMENT_VITE_SUPABASE_PUBLISHABLE_KEY`, and `DEVELOPMENT_VITE_TURNSTILE_SITE_KEY`. The trusted deployment job installs `DEVELOPMENT_TURNSTILE_SECRET_KEY` and `DEVELOPMENT_TURNSTILE_SESSION_SECRET` as Worker secrets. Only projects that declare an AI capability receive the Preview AI binding in their project-owned Preview config; Production keeps AI disabled.
 
-Every deployed Preview exposes Cloudflare's official Playwright MCP over Streamable HTTP at `/mcp` and legacy SSE at `/sse` (with `/sse/message`). It uses the Preview-only `BROWSER` binding and `WorkspaceMCP` Durable Object; other requests continue through the standard application Worker.
+The shared project-access gate requires the site key, Siteverify secret and session-signing secret. The signing secret must contain at least 32 characters. Private Siteverify/signing secrets are never build variables.
 
-The Preview smoke test verifies unauthenticated OAuth challenges for Streamable HTTP and SSE, protected-resource and authorization-server metadata, PKCE/CIMD discovery, and the public health response; it does not complete interactive authorization or invoke authenticated tools. Manual verification has confirmed successful ChatGPT OAuth and Streamable HTTP tool discovery/invocation, plus SSE tool listing in Cloudflare AI Playground. SSE invocation and the complete Browser Run session lifecycle are not claimed as verified. Cloudflare owns Browser Run sessions, quotas and inactivity expiry. See [Browser execution direction](BROWSER_EXECUTION_DIRECTION.md) for the current architecture and verification record. [Playwright guidance](PLAYWRIGHT.md) covers local and hosted test execution.
+## Developer flow
 
-## MCP diagnostics
+1. Open or update a PR and wait for a clean prospective merge commit.
+2. Comment `/deploy-preview <project-id>` for the one project under review.
+3. Wait for artifact validation, deployment and the selected project's health check.
+4. Verify the returned project Preview URL using synthetic, disposable data.
+5. Close the PR to trigger cleanup.
 
-Preview MCP exceptions are logged with the Cloudflare Ray ID, request method/path, duration, exception class, and redacted message/stack. Never log request bodies, authorization headers, OAuth tokens, passphrases, or raw session IDs. Use the Ray ID to correlate a client-side failure with the Worker exception trace.
+The legacy workspace Preview MCP/OAuth endpoint is not deployed by project Preview. Use local Playwright for browser verification; do not assume a hosted `/mcp` endpoint exists.
 
-## Project-access Turnstile configuration
+## Production
 
-Preview uses the Development Turnstile site key, Siteverify secret and session-signing secret as Worker runtime configuration. They are separate from the MCP OAuth passphrase and OAuth KV binding. The shared project gate fails closed with an actionable 503 if any required value is absent or the signing secret is shorter than 32 characters. The OAuth authorization challenge remains a separate policy with its own action validation; sharing a Siteverify secret does not share sessions or authorization decisions.
+Production is never deployed automatically by a push, PR merge, validation completion or Preview request. Dispatch **Deploy production** from `main`, select one project in `releases/portfolio.json`, and explicitly confirm. The workflow requires successful validation for the exact main SHA, deploys only that project's immutable release, uses the protected Production environment, and rechecks main freshness before deployment.
 
-Production requires GitHub Production environment variable `PRODUCTION_VITE_TURNSTILE_SITE_KEY` and secrets `PRODUCTION_TURNSTILE_SECRET_KEY` and `PRODUCTION_TURNSTILE_SESSION_SECRET`. The manual Production workflow validates these values before deploying and installs the Worker runtime secrets. The Production site key is also passed to the public client build as `VITE_TURNSTILE_SITE_KEY`; private Siteverify/signing secrets are never build variables.
+After all required validation jobs succeed on a main-branch push, the Validate workspace workflow creates eligible immutable project/capability release tags in a separate permission-scoped job. Tag creation is not a deployment.

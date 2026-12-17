@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const GROUPS = ["workspace", "backend", "browser", "release"];
+const GROUPS = ["workspace", "backend", "browser", "release", "release_tags"];
 const VALIDATION_GROUPS = ["workspace", "backend", "browser", "release"];
 const emptyScope = () => Object.fromEntries(GROUPS.map(group => [group, false]));
 const fullValidation = () => Object.fromEntries(VALIDATION_GROUPS.map(group => [group, true]));
@@ -19,13 +19,14 @@ function isDocumentation(file) {
 }
 
 const workspaceScripts = new Set([
-  "scripts/detect-validation-scope.mjs", "scripts/build-capabilities.mjs",
-  "scripts/build-project.mjs", "scripts/prepare-project-sources.mjs",
+  "scripts/detect-validation-scope.mjs", "scripts/build-output-paths.mjs",
+  "scripts/build-capabilities.mjs", "scripts/build-project-app.mjs", "scripts/build-project-worker.mjs",
+  "scripts/deploy-project.mjs", "scripts/prepare-project-sources.mjs",
   "scripts/test-independent-project-build.mjs", "scripts/create-project.mjs",
   "scripts/generate-runtime-registry.mjs", "scripts/project-routes.mjs",
   "scripts/validate-workspace.mjs", "scripts/validate-preview-artifact.mjs",
-  "scripts/build-worker-assets.sh", "scripts/build-preview.sh",
-  "scripts/build-runtime.sh", "scripts/build-site.sh", "scripts/build-test-site.sh", "scripts/build-preview-worker.sh",
+  "scripts/build-project-site.sh", "scripts/build-preview.sh", "scripts/build-site-worker.sh",
+  "scripts/build-test-site.sh", "scripts/build-preview-worker.sh",
 ]);
 
 export function detectScope(files, { runAll = false } = {}) {
@@ -39,7 +40,7 @@ export function detectScope(files, { runAll = false } = {}) {
       continue;
     }
     if (/^releases\/requests\/[^/]+\.json$/.test(file)) {
-      scope.release = true; continue;
+      scope.release = true; scope.release_tags = true; continue;
     }
     if (file.startsWith(".github/workflows/") || file.startsWith(".github/actions/")) {
       selectAllValidation(scope); continue;
@@ -64,15 +65,11 @@ export function detectScope(files, { runAll = false } = {}) {
     if (file.startsWith("tests/e2e/") || file === "playwright.config.ts") {
       scope.browser = true; continue;
     }
+    if (file.startsWith("packages/platform/tests/")) { scope.workspace = true; continue; }
     if (file.startsWith("tests/")) {
-      if ([
-        "tests/validation-scope.test.mjs", "tests/project-routes.test.mjs",
-        "tests/runtime.test.ts", "tests/runtime-registry.test.mjs", "tests/turnstile.test.ts", "tests/supabase-data.test.ts",
-        "tests/ai-inference.test.ts", "tests/learning-assistant.test.ts",
-        "tests/preview-worker-config.test.mjs", "tests/preview-revision-guard.test.mjs", "tests/preview-worker-router.test.mjs",
-        "tests/preview-mcp-oauth-scope.test.mjs", "tests/preview-mcp-oauth-turnstile.test.mjs",
-        "tests/deployment-policy.test.mjs", "tests/workflow-policy-behavior.test.mjs", "tests/governance.test.mjs"
-      ].includes(file)) scope.workspace = true;
+      if (["tests/validation-scope.test.mjs", "tests/build-output-paths.test.mjs", "tests/project-routes.test.mjs",
+        "tests/runtime.test.ts", "tests/runtime-registry.test.mjs", "tests/ai-inference.test.ts", "tests/learning-assistant.test.ts",
+        "tests/preview-worker-config.test.mjs", "tests/preview-request-handler.test.mjs", "tests/preview-request-routing.test.mjs"].includes(file)) scope.workspace = true;
       else if (file === "tests/release-requests.test.mjs") scope.release = true;
       else selectAllValidation(scope);
       continue;
@@ -82,7 +79,8 @@ export function detectScope(files, { runAll = false } = {}) {
       else selectAllValidation(scope);
       continue;
     }
-    if (file === "src/preview-worker.ts" || file === "src/preview-worker-router.mjs") { scope.workspace = true; scope.browser = true; continue; }
+    if (file === "src/preview-worker.ts" || file === "src/preview-request-handler.mjs") { scope.workspace = true; scope.browser = true; continue; }
+    if (file.startsWith("packages/platform/")) { scope.workspace = true; continue; }
     if (file.startsWith("platform/") || file.startsWith("src/") || file.startsWith("schemas/")) {
       scope.workspace = true; scope.browser = true;
       continue;

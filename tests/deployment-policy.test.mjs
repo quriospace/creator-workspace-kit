@@ -1,120 +1,71 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
-const validation = read(".github/workflows/validate-workspace.yml");
-const preview = read(".github/workflows/deploy-preview.yml");
-const production = read(".github/workflows/deploy-production.yml");
-const cleanup = read(".github/workflows/cleanup-preview.yml");
-const releaseTags = read(".github/workflows/create-release-tags.yml");
-
-test("validation accepts manual dispatch and authorized exact /validate-workspace PR comments", () => {
-  assert.ok(validation.startsWith("name: Validate workspace\non:\n  workflow_dispatch:"));
-  assert.ok(!/^  (pull_request|push):/m.test(validation));
-  assert.ok(validation.includes("pr_number:"));
-  assert.ok(validation.includes("format('ignored-{0}', github.run_id)"));
-  assert.ok(validation.includes("github.event.issue.state == 'open'"));
-  assert.ok(validation.includes("issue_comment:"));
-  assert.ok(validation.includes("github.event.issue.number"));
-  assert.ok(validation.includes("issue.number) || ''"));
-  assert.ok(validation.includes("github.event.comment.body == '/validate-workspace'"));
-  assert.ok(validation.includes("isAuthorizedValidationComment(context.payload)"));
-  assert.ok(validation.includes("event.comment.author_association"));
-  assert.ok(validation.includes("steps.target.outputs.validation_sha"));
-  assert.ok(validation.includes("Run this trusted workflow from main"));
-  assert.ok(validation.includes("github.rest.checks.create"));
-  assert.ok(validation.includes('name: "Main validation"'));
-  assert.ok(validation.includes("head_sha: pr.head.sha"));
-  assert.ok(validation.includes("github.rest.checks.update"));
-  assert.ok(validation.includes("Complete the PR check"));
-  assert.ok(validation.includes("PREFERRED_RUNNER"));
-  assert.ok(!validation.includes("create-release-tags:"));
+const validation=read(".github/workflows/validate-workspace.yml"), preview=read(".github/workflows/deploy-preview.yml"), production=read(".github/workflows/deploy-production.yml"), cleanup=read(".github/workflows/cleanup-preview.yml"), release=read(".github/workflows/create-release-tags.yml"), agents=read("AGENTS.md"), playbook=read("governance/SESSION_PLAYBOOK.md");
+test("validation serializes by exact PR or main target and cancels obsolete runs",()=>{
+ assert.match(validation,/concurrency:\n  group: validate-\$\{\{/);
+ assert.match(validation,/cancel-in-progress: true/);
+ assert.match(validation,/name: "PR validation"/);
+ assert.match(validation,/name: "Main validation"/);
 });
-
-test("release tagging supports automatic merged PRs and manual main-branch retries", () => {
-  assert.ok(releaseTags.startsWith("name: Create release tags\non:\n  pull_request_target:\n    types: [closed]\n  workflow_dispatch:"));
-  assert.ok(releaseTags.includes("github.event.pull_request.merged == true"));
-  assert.ok(releaseTags.includes("required: true"));
-  assert.ok(releaseTags.includes("github.event.pull_request.base.ref == 'main'"));
-  assert.ok(releaseTags.includes("git merge-base --is-ancestor"));
-  assert.ok(releaseTags.includes('merge-base "$PR_HEAD_SHA" "$MERGE_SHA^1"'));
-  assert.ok(releaseTags.includes("scripts/create-release-tags.sh"));
-  assert.ok(releaseTags.includes("checks: read"));
-  assert.ok(releaseTags.includes("contents: write"));
-  assert.ok(releaseTags.includes("pull-requests: read"));
-  assert.ok(releaseTags.includes("Check out trusted release automation from the default branch"));
+test("release tags are a separate post-merge workflow gated by exact PR validation",()=>{
+ assert.match(release,/name: Create release tags/);
+ assert.match(release,/pull_request_target:/);
+ assert.match(release,/workflow_dispatch:/);
+ assert.match(release,/latestSuccessfulPrValidationCheck/);
+ assert.match(release,/refs\/heads\/\" \+ defaultBranch/);
+ assert.match(release,/contents: write/);
+ assert.doesNotMatch(validation,/create-release-tags:/);
 });
-
-test("Preview is an explicit trusted comment and runs its Preview-only security contract", () => {
-  assert.ok(preview.startsWith("name: Deploy preview\non:\n  issue_comment:"));
-  assert.ok(!preview.includes("pull_request_target:"));
-  assert.ok(!/^  pull_request:\s*$/m.test(preview));
-  assert.ok(preview.includes("github.event.comment.body == '/deploy-preview'"));
-  assert.ok(preview.includes('requireLatestSuccessfulCheck(\n              data.check_runs,\n              "PR validation"'));
-  assert.ok(preview.includes('npx playwright test tests/e2e/portfolio-smoke.spec.ts'));
-  assert.ok(preview.includes('npx playwright test tests/e2e/preview-security.spec.ts'));
-  assert.ok(preview.includes('["OWNER","MEMBER","COLLABORATOR"]'));
-  assert.ok(preview.includes("cancel-in-progress: false"));
-  assert.ok(preview.includes("needs: validation"));
-  assert.ok(preview.includes("checks.listForRef"));
-  assert.ok(preview.includes('latest.conclusion !== "success"'));
-  assert.ok(preview.includes("PREFERRED_RUNNER"));
-  assert.ok(!preview.includes("cleanup-preview:"));
+test("Preview builds and deploys exactly one selected project after exact validation",()=>{
+ assert.ok(preview.includes("'project-preview'"));
+ assert.ok(preview.includes("format('ignored-{0}', github.run_id)"));
+ assert.ok(cleanup.includes("group: project-preview"));
+ assert.match(preview,/cancel-in-progress: false/);
+ assert.ok(preview.includes("github.rest.repos.createDeployment"));
+ assert.match(preview,/state: "success"/);
+ assert.match(preview,/Use exactly \/preview <project-id>/);
+ assert.match(preview,/needs: validation/);
+ assert.match(preview,/needs\.validation\.outputs\.validated_head_sha/);
+ assert.match(preview,/needs\.validation\.outputs\.validated_base_sha/);
+ assert.match(preview,/npm run build:preview --prefix/);
+ assert.match(preview,/_output\/deployment\/\$\{\{ steps\.request\.outputs\.project_id \}\}/);
+ assert.match(preview,/platform:deploy:worker:preview/);
+ assert.match(preview,/api\/projects\/\$PROJECT_ID\/health/);
+ assert.match(preview,/browser_smoke:/);
+ assert.match(preview,/portfolio-smoke\.spec\.ts/);
+ const previewBuild=preview.slice(preview.indexOf("  build:"),preview.indexOf("\n  deploy:"));
+ assert.doesNotMatch(previewBuild,/CLOUDFLARE_API_TOKEN/);
+ assert.doesNotMatch(preview,/PRODUCTION_VITE_/);
+ assert.doesNotMatch(preview,/^  cleanup:/m);
+ assert.match(cleanup,/platform:delete:worker:preview/);
+ assert.ok(cleanup.includes("github.rest.repos.listDeployments"));
+ assert.match(cleanup,/isOwnedPreviewDeployment/);
+ assert.match(cleanup,/cleanup_legacy_worker/);
 });
-
-test("cleanup is automatic on PR closure and manually dispatchable for any existing PR", () => {
-  assert.ok(cleanup.startsWith("name: Cleanup Preview\non:\n  pull_request_target:\n    types: [closed]\n  workflow_dispatch:"));
-  assert.ok(cleanup.includes("pr_number:"));
-  assert.ok(cleanup.includes('wrangler" preview delete --name "pr-$PR_NUMBER"'));
-  assert.ok(cleanup.includes("Remove stale Preview marker labels"));
-  assert.ok(cleanup.includes("pull-requests: write"));
-  assert.ok(cleanup.includes("contents: read"));
-  assert.ok(!cleanup.includes("steps.marker.outputs.active"));
-  assert.ok(!cleanup.includes("github.event.pull_request.merged == true"));
-  assert.ok(!cleanup.includes("pr.state !=="));
-  assert.ok(cleanup.includes("PREFERRED_RUNNER"));
+test("Production selects one immutable portfolio project and requires exact Main validation",()=>{
+ assert.match(production,/^on:\n  workflow_dispatch:/m);
+ assert.match(production,/project_id:/);
+ assert.match(production,/confirm_production:/);
+ assert.match(production,/assertProductionDispatch/);
+ assert.match(production,/checks\.listForRef/);
+ assert.match(production,/Main validation/);
+ assert.match(production,/npm run build:production --prefix/);
+ assert.match(production,/_output\/deployment\/\$\{\{ steps\.select\.outputs\.project_id \}\}/);
+ assert.match(production,/platform:deploy:worker:production/);
+ assert.match(production,/final_freshness/);
+ assert.ok(production.includes("github.sha"));
+ assert.ok(production.includes("origin/main"));
+ assert.doesNotMatch(production,/workflow_id: "validate-workspace\.yml"/);
 });
-
-test("Production remains a separate explicit workflow and requires latest main validation", () => {
-  assert.ok(production.startsWith("name: Deploy production\non:\n  workflow_dispatch:"));
-  assert.ok(!production.includes("issue_comment:"));
-  assert.ok(!production.includes("/deploy-production"));
-  assert.ok(!/^  (push|pull_request|workflow_run):/m.test(production));
-  assert.ok(production.includes("confirm_production:"));
-  assert.ok(production.includes("type: boolean"));
-  assert.ok(production.includes("REQUESTED_REF:"));
-  assert.ok(production.includes("CONFIRM_PRODUCTION:"));
-  assert.ok(production.includes('requireLatestSuccessfulCheck(\n              data.check_runs,\n              "Main validation"'));
-  assert.ok(production.includes("ref: context.sha"));
-  assert.ok(production.includes('latest.conclusion !== "success"'));
-  assert.ok(production.includes("environment: Production"));
-  assert.ok(production.includes("cancel-in-progress: false"));
-  assert.ok(production.includes("origin/main"));
-  assert.ok(production.includes("Recheck main immediately before Production deployment"));
-  assert.ok(production.includes("PREFERRED_RUNNER"));
+test("project deployments use static per-project Wrangler configs, not a generator",()=>{
+ for(const path of [".github/workflows/preview-projects.yml","scripts/project-worker-config.mjs","scripts/build-project-workers.mjs"])assert.equal(existsSync(new URL("../"+path,import.meta.url)),false,path+" must be retired");
+ assert.equal(existsSync(new URL("../scripts/build-project-worker.mjs",import.meta.url)),true);
+ for(const path of ["projects/home/wrangler.jsonc","projects/home/wrangler.preview.jsonc","projects/idea-garden/wrangler.jsonc","projects/idea-garden/wrangler.preview.jsonc","starter/react-vite/wrangler.jsonc","starter/react-vite/wrangler.preview.jsonc","starter/static-site/wrangler.jsonc","starter/static-site/wrangler.preview.jsonc"])assert.equal(existsSync(new URL("../"+path,import.meta.url)),true,path+" must exist");
 });
-
-test("runner selection passes PREFERRED_RUNNER through and defaults to GitHub-hosted", () => {
-  for (const workflow of [validation, preview, production, cleanup, releaseTags]) {
-    assert.ok(workflow.includes("vars.PREFERRED_RUNNER || 'ubuntu-latest'"));
-    assert.ok(!workflow.includes("vars.PREFERRED_RUNNER =="));
-  }
-});
-
-test("Production checks freshness before changing secrets and deploys only after a successful bulk update", () => {
-  assert.ok(production.includes("PRODUCTION_VITE_SUPABASE_URL"));
-  assert.ok(production.includes("PRODUCTION_TURNSTILE_SECRET_KEY"));
-  assert.ok(production.includes("PRODUCTION_TURNSTILE_SESSION_SECRET"));
-  assert.ok(production.includes("TURNSTILE_SESSION_SECRET"));
-  assert.ok(production.includes("Final freshness check before Production secret changes"));
-  assert.ok(production.includes("id: pre_secrets_freshness"));
-  assert.ok(production.includes("Install required Production Turnstile Worker secrets in one bulk update"));
-  assert.ok(production.includes('wrangler" secret bulk "$secrets_file"'));
-  assert.ok(!production.includes("secret put TURNSTILE_"));
-  assert.ok(production.includes("id: deploy_freshness"));
-  assert.ok(production.indexOf("Validate deployment configuration") < production.indexOf("Final freshness check before Production secret changes"));
-  assert.ok(production.indexOf("Final freshness check before Production secret changes") < production.indexOf("Install required Production Turnstile Worker secrets in one bulk update"));
-  assert.ok(production.indexOf("Install required Production Turnstile Worker secrets in one bulk update") < production.indexOf("Recheck main immediately before Production deployment"));
-  assert.ok(production.indexOf("Recheck main immediately before Production deployment") < production.indexOf("Deploy production Worker"));
+test("repository instructions require one consolidated task commit",()=>{
+ assert.match(agents,/One assigned task or review iteration produces one consolidated commit by default\./);
+ assert.match(agents,/Do not use separate Contents API writes/);
+ assert.match(playbook,/one consolidated commit/);
 });

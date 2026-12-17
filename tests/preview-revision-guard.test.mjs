@@ -66,19 +66,19 @@ test("Preview pre-checkout guard rejects invalid or missing values in every SHA 
 test("Preview workflow wires the tested guard before checkout and rechecks freshness before deployment", () => {
   assert.match(previewWorkflow, /VALIDATED_HEAD_SHA: \$\{\{ needs\.validation\.outputs\.validated_head_sha \}\}/);
   assert.match(previewWorkflow, /VALIDATED_BASE_SHA: \$\{\{ needs\.validation\.outputs\.validated_base_sha \}\}/);
-  assert.match(previewWorkflow, /assertValidatedRevision\(validatedHeadSha, pr\.head\.sha, validatedBaseSha, pr\.base\.sha\)/);
+  assert.match(previewWorkflow, /assertValidatedRevision\(process\.env\.VALIDATED_HEAD_SHA, pr\.head\.sha, process\.env\.VALIDATED_BASE_SHA, pr\.base\.sha\)/);
 
-  const guardStep = previewWorkflow.indexOf("Verify the PR HEAD and base still match validated revisions before checkout");
-  const guardCall = previewWorkflow.indexOf("assertValidatedRevision(validatedHeadSha, pr.head.sha, validatedBaseSha, pr.base.sha)");
-  const checkout = previewWorkflow.indexOf("Check out the exact prospective merge commit");
+  const guardStep = previewWorkflow.indexOf("Resolve one requested project and the exact prospective merge");
+  const guardCall = previewWorkflow.indexOf("assertValidatedRevision(process.env.VALIDATED_HEAD_SHA, pr.head.sha, process.env.VALIDATED_BASE_SHA, pr.base.sha)");
+  const checkout = previewWorkflow.indexOf("uses: actions/checkout@v4");
   assert.ok(guardStep >= 0 && guardCall > guardStep && checkout > guardCall, "the tested guard must run before checkout");
   assert.doesNotMatch(previewWorkflow.slice(0, checkout), /actions\/checkout@v4/);
 
   assert.match(validationWorkflow, /Validated PR base SHA: " \+ process\.env\.PR_BASE_SHA/);
   assert.match(validationWorkflow, /pr\.base\.sha !== process\.env\.PR_BASE_SHA/);
   assert.match(previewWorkflow, /latest\.output\?\.summary\?\.match\(\/Validated PR base SHA:/);
-  assert.match(previewWorkflow, /core\.setOutput\("validated_base_sha", validatedBaseSha\)/);
-  assert.match(previewWorkflow, /base_sha: \$\{\{ steps\.pr\.outputs\.base_sha \}\}/);
+  assert.match(previewWorkflow, /core\.setOutput\("validated_base_sha",\s*validatedBaseSha\)/);
+  assert.match(previewWorkflow, /base_sha: \$\{\{ steps\.request\.outputs\.base_sha \}\}/);
   assert.match(previewWorkflow, /EXPECTED_HEAD_SHA: \$\{\{ needs\.build\.outputs\.head_sha \}\}/);
   assert.match(previewWorkflow, /EXPECTED_BASE_SHA: \$\{\{ needs\.build\.outputs\.base_sha \}\}/);
   assert.match(previewWorkflow, /EXPECTED_MERGE_SHA: \$\{\{ needs\.build\.outputs\.merge_sha \}\}/);
@@ -86,8 +86,8 @@ test("Preview workflow wires the tested guard before checkout and rechecks fresh
   assert.match(previewWorkflow, /pr\.base\.sha !== process\.env\.EXPECTED_BASE_SHA/);
   assert.match(previewWorkflow, /pr\.merge_commit_sha !== process\.env\.EXPECTED_MERGE_SHA/);
 
-  const deployGuard = previewWorkflow.indexOf("Verify the validated PR revision is still current immediately before deployment");
-  const deployStep = previewWorkflow.indexOf("Deploy the built artifact to this PR's isolated application Preview");
+  const deployGuard = previewWorkflow.indexOf("Reject a stale or closed PR before using Preview credentials");
+  const deployStep = previewWorkflow.indexOf("Deploy the validated artifact to the isolated PR Preview");
   assert.ok(deployGuard >= 0 && deployStep > deployGuard, "deployment freshness guard must precede deployment");
   assert.match(previewWorkflow, /  deploy:\n    needs: build/);
 });

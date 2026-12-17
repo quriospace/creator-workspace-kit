@@ -162,13 +162,15 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23'
-      - name: Validate workflow syntax and run fast tests
+      - name: Validate workflow syntax and change selection
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
-          "$(go env GOPATH)/bin/actionlint" -color=false .github/workflows/validate-workspace.yml .github/workflows/deploy-preview.yml .github/workflows/deploy-production.yml .github/workflows/cleanup-preview.yml .github/workflows/create-release-tags.yml
+          find .github/workflows -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 | xargs -0 -r "$(go env GOPATH)/bin/actionlint" -color=false
           npm run test:fast
       - name: Install workspace dependencies
         run: npm install --no-package-lock --no-audit --no-fund
+      - name: Test project route normalization and collision handling
+        run: node --test tests/project-routes.test.mjs
       - name: Test provider-neutral AI Inference contract and adapter
         run: npm run test:ai-inference
       - name: Test Learning Assistant educational workflows and response safeguards
@@ -177,49 +179,72 @@ jobs:
         run: npm run test:runtime
       - name: Test runtime registry assembly
         run: npm run test:runtime-registry
+      - name: Test project deployment configs and one-project build contract
+        run: npm run test:platform
       - name: Validate current workspace
         run: node scripts/validate-workspace.mjs
-      - name: Build the Preview Worker with the official Cloudflare Playwright MCP
+      - name: Build workspace Preview and one selected project deployment artifact
         env:
           VITE_SUPABASE_URL: https://test-project.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: playwright-public-test-key
           VITE_SUPABASE_APP_ID: idea-garden
           VITE_TURNSTILE_SITE_KEY: playwright-test-site-key
-        run: npm run build:preview
-      - name: Check build script syntax
         run: |
-          node --check scripts/detect-validation-scope.mjs
-          node --check scripts/prepare-project-sources.mjs
-          node --check scripts/build-capabilities.mjs
-          node --check scripts/build-project.mjs
-          node --check scripts/test-independent-project-build.mjs
-          node --check scripts/create-project.mjs
-          node --check scripts/generate-runtime-registry.mjs
-          node --check scripts/project-routes.mjs
-          node --check scripts/validate-workspace.mjs
-          node --check scripts/validate-preview-artifact.mjs
-          bash -n scripts/build-worker-assets.sh
-          bash -n scripts/build-preview.sh
-          bash -n scripts/build-preview-worker.sh
-          bash -n scripts/build-runtime.sh
-          bash -n scripts/build-site.sh
-          bash -n scripts/build-test-site.sh
+          npm run build:preview -- idea-garden
+          npm run build:preview --prefix projects/idea-garden
+          mkdir -p .platform-config
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          fs.writeFileSync(".platform-config/validate.json", JSON.stringify({ projectId: "idea-garden", buildType: "preview", artifactDir: process.cwd() + "/_output/deployment/idea-garden" }));
+          NODE
+          node_modules/.bin/platform:validate:worker:artifact --config .platform-config/validate.json
+      - name: Verify Preview uses Development backend variables
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const workflow = fs.readFileSync(".github/workflows/deploy-preview.yml", "utf8");
+          const expected = [
+            "VITE_SUPABASE_URL: \u0024{{ vars.DEVELOPMENT_VITE_SUPABASE_URL }}",
+            "VITE_SUPABASE_PUBLISHABLE_KEY: \u0024{{ vars.DEVELOPMENT_VITE_SUPABASE_PUBLISHABLE_KEY }}",
+            "VITE_TURNSTILE_SITE_KEY: \u0024{{ vars.DEVELOPMENT_VITE_TURNSTILE_SITE_KEY }}"
+          ];
+          for (const line of expected) {
+            if (workflow.split("\n").filter(candidate => candidate.trim() === line).length !== 1) {
+              throw new Error("Preview workflow must map exactly once: " + line);
+            }
+          }
+          if (workflow.includes("$" + "{{ vars.PRODUCTION_VITE_")) {
+            throw new Error("Production backend variables must never be mapped into PR Preview builds.");
+          }
+          NODE
+      - name: Check JavaScript and shell script syntax
+        run: |
+          find scripts packages/platform projects starter tests src -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+          find scripts projects starter -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
       - name: Test project creation, isolated builds and assembled artifacts
         run: |
           temp_dir="$(mktemp -d)"
-          cp -R projects starter scripts supabase governance capabilities platform src schemas releases package.json .gitignore wrangler.jsonc "$temp_dir/"
+          cp -R projects starter scripts supabase governance capabilities platform packages src schemas releases package.json .gitignore wrangler.jsonc "$temp_dir/"
           cd "$temp_dir"
           npm install --no-package-lock --no-audit --no-fund
           node scripts/create-project.mjs sample-project "Sample Project" "Temporary validation fixture" learning
           test -s projects/sample-project/README.md
           test -s projects/sample-project/tsconfig.json
           test -s projects/sample-project/scripts/build.mjs
+          test -s projects/sample-project/wrangler.jsonc
+          test -s projects/sample-project/wrangler.preview.jsonc
+          grep -Fq 'sample-project' projects/sample-project/wrangler.jsonc
+          grep -Fq 'sample-project' projects/sample-project/wrangler.preview.jsonc
           test -s projects/sample-project/server/index.ts
           npm install --prefix projects/sample-project --no-package-lock --no-audit --no-fund
           npm run typecheck --prefix projects/sample-project
           npm run build --prefix projects/sample-project
           test -s projects/sample-project/dist/server.js
           node scripts/create-project.mjs sample-static "Sample Static" "Temporary static starter fixture" learning static-site
+          test -s projects/sample-static/wrangler.jsonc
+          test -s projects/sample-static/wrangler.preview.jsonc
+          grep -Fq 'sample-static' projects/sample-static/wrangler.jsonc
+          grep -Fq 'sample-static' projects/sample-static/wrangler.preview.jsonc
           npm install --prefix projects/sample-static --no-package-lock --no-audit --no-fund
           npm run build --prefix projects/sample-static
           test -s projects/sample-static/dist/server.js
@@ -243,29 +268,29 @@ jobs:
           git tag capability/greeting/v1.0.0
           node --input-type=module -e 'import fs from "node:fs"; const f="releases/portfolio.json"; const d=JSON.parse(fs.readFileSync(f,"utf8")); d.projects=[{project_id:"sample-project",version:"0.1.0",tag:"project/sample-project/v0.1.0",title:"Sample Project",summary:"Temporary fixture",category:"learning"}]; fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n");'
           node scripts/validate-workspace.mjs
-          bash scripts/build-worker-assets.sh
-          test -s _site/_worker.js
-          test -s _build/capabilities/clock/server.js
-          test -s _build/capabilities/greeting/server.js
-          test -s _site/projects/sample-project/index.html
-          test ! -e _site/projects/idea-garden/index.html
-          test -s _site/projects/sample-project/project.json
-          test ! -e _site/projects/sample-project/server.js
+          bash scripts/build-project-site.sh production sample-project
+          test -s _output/site/_worker.js
+          test -s _output/compiled/capabilities/clock/server.js
+          test -s _output/compiled/capabilities/greeting/server.js
+          test -s _output/site/projects/sample-project/index.html
+          test ! -e _output/site/projects/idea-garden/index.html
+          test -s _output/site/projects/sample-project/project.json
+          test ! -e _output/site/projects/sample-project/server.js
           VITE_SUPABASE_URL="https://preview-dev.example.supabase.co" \
           VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_preview_test" \
           VITE_TURNSTILE_SITE_KEY="preview-turnstile-site-key" \
-          bash scripts/build-preview.sh
-          test -s _site/_worker.js
-          test -s _build/capabilities/supabase-data/package.json
-          test -s _build/projects/home/server.js
-          test ! -e _site/server.js
-          grep -R -Fq "https://preview-dev.example.supabase.co" _site/projects/idea-garden/assets
-          grep -R -Fq "sb_publishable_preview_test" _site/projects/idea-garden/assets
-          grep -R -Fq "preview-turnstile-site-key" _site/projects/idea-garden/assets
-          node scripts/validate-preview-artifact.mjs _site
-          test -s _site/projects/idea-garden/index.html
-          test -s _build/projects/idea-garden/server.js
-          test ! -e _site/projects/idea-garden/server.js
+          bash scripts/build-preview.sh sample-project
+          test -s _output/site/_worker.js
+          test -s _output/compiled/capabilities/supabase-data/package.json
+          test -s _output/compiled/projects/sample-project/server.js
+          test ! -e _output/site/server.js
+          grep -R -Fq "https://preview-dev.example.supabase.co" _output/site/projects/sample-project/assets
+          grep -R -Fq "sb_publishable_preview_test" _output/site/projects/sample-project/assets
+          grep -R -Fq "preview-turnstile-site-key" _output/site/projects/sample-project/assets
+          node scripts/validate-preview-artifact.mjs _output/site
+          test -s _output/site/projects/sample-project/index.html
+          test -s _output/compiled/projects/sample-project/server.js
+          test ! -e _output/site/projects/sample-project/server.js
           git checkout -- releases/portfolio.json
           if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
             git status --short --untracked-files=all
@@ -280,9 +305,13 @@ jobs:
           test -s starter/react-vite/tsconfig.json
           test -s starter/react-vite/scripts/build.mjs
           test -s starter/react-vite/server/index.ts
+          test -s starter/react-vite/wrangler.jsonc
+          test -s starter/react-vite/wrangler.preview.jsonc
           test -s starter/static-site/package.json
           test -s starter/static-site/scripts/build.mjs
           test -s starter/static-site/server/index.ts
+          test -s starter/static-site/wrangler.jsonc
+          test -s starter/static-site/wrangler.preview.jsonc
           test -s starter/static-site/index.html
           test -s releases/portfolio.json
 
