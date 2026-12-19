@@ -14,8 +14,17 @@ on:
       - "governance/AI_STANDARD.md"
       - "README.md"
       - ".github/workflows/validate-package-platform.yml"
+      - ".github/workflows/validate-workspace.yml"
       - ".github/workflows/deploy-app-preview.yml"
       - ".github/workflows/migrate-app.yml"
+      - ".github/workflows/deploy-production.yml"
+      - ".github/workflows/cleanup-preview.yml"
+      - "governance/GITHUB_WORKFLOW.md"
+      - "docs/IDENTITY.md"
+      - "tests/package-deployment-workflow.test.mjs"
+      - "scripts/validate-app-preview.mjs"
+      - "tests/app-preview-contract.test.mjs"
+      - "tests/validation-scope.test.mjs"
 permissions:
   contents: read
 concurrency:
@@ -26,6 +35,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - name: Validate package workflow syntax
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          "$(go env GOPATH)/bin/actionlint" -color=false .github/workflows/deploy-app-preview.yml .github/workflows/deploy-production.yml .github/workflows/validate-package-platform.yml .github/workflows/validate-workspace.yml
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,6 +61,10 @@ jobs:
           npm install --prefix packages/capabilities/ai --no-audit --no-fund
           npm install --prefix packages/apps/identity-hub --no-audit --no-fund
           npm install --prefix packages/apps/idea-garden --no-audit --no-fund
+      - name: Check maintainer utility syntax
+        run: bash -n tools/local/git/apply-pr-changes.sh
+      - name: Test validation scope and deployment workflow policy
+        run: node --test tests/validation-scope.test.mjs tests/package-deployment-workflow.test.mjs tests/app-preview-contract.test.mjs
       - name: Test platform contracts and lifecycle
         run: npm test --prefix packages/platform
       - name: Test deployment provider adapter

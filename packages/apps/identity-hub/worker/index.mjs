@@ -18,12 +18,18 @@ function cookieDomain(env, hostname) {
   return domain;
 }
 
-function cookieHeader(value, domain, maxAge = 3600) {
-  return "cw_identity=" + value + "; Domain=" + domain + "; Path=/; Max-Age=" + maxAge + "; Secure; HttpOnly; SameSite=Lax";
+function identityCookieName(env) {
+  const name = typeof env.IDENTITY_COOKIE_NAME === "string" && env.IDENTITY_COOKIE_NAME ? env.IDENTITY_COOKIE_NAME : "cw_identity";
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(name)) throw new Error("IDENTITY_COOKIE_NAME must be a valid cookie name.");
+  return name;
 }
 
-function expiredCookie(domain) {
-  return "cw_identity=; Domain=" + domain + "; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax";
+function cookieHeader(value, domain, name, maxAge = 3600) {
+  return name + "=" + value + "; Domain=" + domain + "; Path=/; Max-Age=" + maxAge + "; Secure; HttpOnly; SameSite=Lax";
+}
+
+function expiredCookie(domain, name) {
+  return name + "=; Domain=" + domain + "; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax";
 }
 
 function allowedOrigins(env) {
@@ -130,9 +136,10 @@ export function createWorker({ fetcher = fetch, verifierFactory = createSupabase
       }
 
       if (url.pathname === "/api/session" && request.method === "GET") {
-        let domain;
-        try { domain = cookieDomain(env, url.hostname); } catch { return respond({ error: "Identity cookie configuration is invalid." }, 503); }
-        const encryptedToken = readCookie(request, "cw_identity");
+        let domain, name;
+        try { domain = cookieDomain(env, url.hostname); name = identityCookieName(env); }
+        catch { return respond({ error: "Identity cookie configuration is invalid." }, 503); }
+        const encryptedToken = readCookie(request, name);
         if (!encryptedToken) return respond({ user: null });
         let token;
         try {
@@ -141,7 +148,7 @@ export function createWorker({ fetcher = fetch, verifierFactory = createSupabase
           if (error instanceof Error && error.message.includes("IDENTITY_COOKIE_SECRET")) {
             return respond({ error: "Identity cookie encryption is not configured." }, 503);
           }
-          return respond({ user: null }, 401, { "set-cookie": expiredCookie(domain) });
+          return respond({ user: null }, 401, { "set-cookie": expiredCookie(domain, name) });
         }
         let user;
         try {
@@ -154,13 +161,14 @@ export function createWorker({ fetcher = fetch, verifierFactory = createSupabase
             diagnostic
           }, 503);
         }
-        if (!user) return respond({ user: null }, 401, { "set-cookie": expiredCookie(domain) });
+        if (!user) return respond({ user: null }, 401, { "set-cookie": expiredCookie(domain, name) });
         return respond({ user: safeUser(user) });
       }
 
       if (url.pathname === "/api/session" && request.method === "POST") {
-        let domain;
-        try { domain = cookieDomain(env, url.hostname); } catch { return respond({ error: "Identity cookie configuration is invalid." }, 503); }
+        let domain, name;
+        try { domain = cookieDomain(env, url.hostname); name = identityCookieName(env); }
+        catch { return respond({ error: "Identity cookie configuration is invalid." }, 503); }
         const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
         if (request.headers.get("origin") !== url.origin || contentType !== "application/json") {
           return respond({ error: "A same-origin JSON request is required." }, 403);
@@ -189,20 +197,21 @@ export function createWorker({ fetcher = fetch, verifierFactory = createSupabase
             diagnostic
           }, 503);
         }
-        if (!user) return respond({ error: "The identity session is invalid or expired." }, 401, { "set-cookie": expiredCookie(domain) });
+        if (!user) return respond({ error: "The identity session is invalid or expired." }, 401, { "set-cookie": expiredCookie(domain, name) });
         try {
           const encryptedToken = await encryptAccessToken(body.accessToken, env.IDENTITY_COOKIE_SECRET);
-          return respond({ user: safeUser(user) }, 200, { "set-cookie": cookieHeader(encryptedToken, domain) });
+          return respond({ user: safeUser(user) }, 200, { "set-cookie": cookieHeader(encryptedToken, domain, name) });
         } catch {
           return respond({ error: "The shared identity cookie could not be encrypted." }, 503);
         }
       }
 
       if (url.pathname === "/api/session" && request.method === "DELETE") {
-        let domain;
-        try { domain = cookieDomain(env, url.hostname); } catch { return respond({ error: "Identity cookie configuration is invalid." }, 503); }
+        let domain, name;
+        try { domain = cookieDomain(env, url.hostname); name = identityCookieName(env); }
+        catch { return respond({ error: "Identity cookie configuration is invalid." }, 503); }
         if (request.headers.get("origin") !== url.origin) return respond({ error: "A same-origin request is required." }, 403);
-        return respond({ signedOut: true }, 200, { "set-cookie": expiredCookie(domain) });
+        return respond({ signedOut: true }, 200, { "set-cookie": expiredCookie(domain, name) });
       }
 
       if (url.pathname.startsWith("/api/")) return respond({ error: "Not found." }, 404);

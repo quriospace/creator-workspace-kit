@@ -76,6 +76,7 @@ Identity Hub configuration:
 - `IDENTITY_PROVIDER_URL` and `IDENTITY_PROVIDER_PUBLISHABLE_KEY` are provider configuration supplied to the Hub Worker.
 - `IDENTITY_TURNSTILE_SITE_KEY` is a public build-time setting used by the Hub's CAPTCHA widget.
 - `IDENTITY_COOKIE_DOMAIN` is the shared parent domain.
+- `IDENTITY_COOKIE_NAME` selects the HttpOnly session cookie name. It defaults to `cw_identity`; Development Preview uses `cw_identity_preview` so Preview and Production sessions cannot overwrite each other on the shared `quriospace.workers.dev` parent domain.
 - `IDENTITY_ALLOWED_APP_ORIGINS` is the exact HTTPS origin allowlist.
 - `IDENTITY_COOKIE_SECRET` is a private Worker secret of at least 32 characters.
 

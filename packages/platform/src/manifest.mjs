@@ -58,6 +58,14 @@ export async function readApplicationManifest(applicationDirectory) {
   const artifactEntryRelative = path.relative(artifactDirectory, artifactEntry).split(path.sep).join("/");
   if (!artifactEntryRelative || artifactEntryRelative === ".." || artifactEntryRelative.startsWith("../")) throw new Error("Application artifact entry must remain inside its artifact directory.");
   const deploymentConfig = Object.freeze({ ...contract.deployment.config });
+  if (deploymentConfig.previewConfigFile !== undefined) {
+    assert(typeof deploymentConfig.previewConfigFile === "string" &&
+      deploymentConfig.previewConfigFile.startsWith("./") &&
+      !path.isAbsolute(deploymentConfig.previewConfigFile) &&
+      !path.win32.isAbsolute(deploymentConfig.previewConfigFile),
+      "creatorWorkspace.deployment.config.previewConfigFile must be a relative package path.");
+    await access(resolveWithin(root, deploymentConfig.previewConfigFile));
+  }
   await access(lifecyclePath);
   return Object.freeze({
     root,

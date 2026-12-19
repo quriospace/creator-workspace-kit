@@ -12,6 +12,11 @@ function resolveWithin(root, relativePath) {
   return absolutePath;
 }
 
+const reservedRuntimeBindings = new Set([
+  "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "GITHUB_TOKEN",
+  "GH_TOKEN", "NODE_AUTH_TOKEN", "ACTIONS_RUNTIME_TOKEN"
+]);
+
 function bindingNames(value, label) {
   if (value === undefined) return [];
   if (!Array.isArray(value) || !value.every(name => typeof name === "string" && /^[A-Z][A-Z0-9_]*$/.test(name))) {
@@ -19,6 +24,9 @@ function bindingNames(value, label) {
   }
   if (new Set(value).size !== value.length) {
     throw new Error("Cloudflare deployment runtimeBindings." + label + " must not contain duplicate names.");
+  }
+  if (value.some(name => reservedRuntimeBindings.has(name))) {
+    throw new Error("Cloudflare deployment runtimeBindings must not expose deployment or CI credentials.");
   }
   return value;
 }
@@ -38,8 +46,12 @@ export async function createDeploymentProvider({ wranglerEntry, run = spawnSync 
     wranglerEntry = require.resolve("wrangler");
   }
   return Object.freeze({
-    async deploy({ applicationDirectory: appRoot, deploymentConfig, environment, application }) {
-      const configFile = deploymentConfig.configFile;
+    async deploy({ applicationDirectory: appRoot, deploymentConfig, deploymentEnvironment = "production", environment, application }) {
+      if (!["preview", "production"].includes(deploymentEnvironment)) throw new Error("Cloudflare deployment environment must be preview or production.");
+      const configFile = deploymentEnvironment === "preview" ? deploymentConfig.previewConfigFile : deploymentConfig.configFile;
+      if (deploymentEnvironment === "preview" && typeof configFile !== "string") {
+        throw new Error("Cloudflare Preview deployment requires a declared previewConfigFile.");
+      }
       if (typeof configFile !== "string" || path.isAbsolute(configFile) || path.win32.isAbsolute(configFile)) {
         throw new Error("Cloudflare provider requires deployment.config.configFile as a relative path.");
       }

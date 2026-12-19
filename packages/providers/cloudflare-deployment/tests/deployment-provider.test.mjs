@@ -1,3 +1,4 @@
+import path from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDeploymentProvider } from "@creator-workspace/provider-cloudflare-deployment";
@@ -112,4 +113,31 @@ test("Cloudflare adapter rejects invalid runtime binding names", async () => {
     /environment binding names/
   );
   assert.equal(calls.length, 0);
+});
+
+test("Cloudflare adapter requires the declared Preview config", async () => {
+  const calls = [];
+  const provider = await createDeploymentProvider({ wranglerEntry: "/fake/wrangler.mjs", run: fakeRunner(calls) });
+  await assert.rejects(() => provider.deploy({
+    applicationDirectory: process.cwd(), deploymentConfig: config,
+    deploymentEnvironment: "preview", environment, application
+  }), /previewConfigFile/);
+  assert.equal(calls.length, 0);
+  const result = await provider.deploy({
+    applicationDirectory: path.resolve("../../apps/idea-garden"),
+    deploymentConfig: { ...config, configFile: "./wrangler.jsonc", previewConfigFile: "./wrangler.preview.jsonc" },
+    deploymentEnvironment: "preview", environment, application
+  });
+  assert.equal(result.url, "https://fixture.workers.dev");
+  assert.equal(calls[0].args[1], "deploy");
+  assert.equal(calls[0].args[3], path.resolve("../../apps/idea-garden/wrangler.preview.jsonc"));
+});
+
+test("Cloudflare adapter refuses to publish deployment credentials as runtime bindings", async () => {
+  const provider = await createDeploymentProvider({ wranglerEntry: "/fake/wrangler.mjs", run: fakeRunner([]) });
+  await assert.rejects(() => provider.deploy({
+    applicationDirectory: process.cwd(),
+    deploymentConfig: { ...config, runtimeBindings: { variables: [], secrets: ["CLOUDFLARE_API_TOKEN"] } },
+    environment, application
+  }), /must not expose deployment or CI credentials/);
 });

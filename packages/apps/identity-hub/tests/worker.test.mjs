@@ -238,3 +238,31 @@ test("identity provider DNS failures are classified without exposing the underly
   assert.equal(result.diagnostic.causeCode, "ENOTFOUND");
   assert.equal(result.error.includes("secret-project"), false);
 });
+
+test("environment-specific cookie names keep Preview and Production sessions separate", async () => {
+  const previewEnv = { ...env, IDENTITY_COOKIE_NAME: "cw_identity_preview" };
+  const app = createWorker({ fetcher: createFetch().fetcher });
+  const created = await app.fetch(new Request("https://identity-hub.quriospace.workers.dev/api/session", {
+    method: "POST",
+    headers: { origin: "https://identity-hub.quriospace.workers.dev", "content-type": "application/json" },
+    body: JSON.stringify({ accessToken: validToken })
+  }), previewEnv);
+  const cookie = created.headers.get("set-cookie");
+  assert.match(cookie, /^cw_identity_preview=/);
+  const previewSession = await app.fetch(new Request("https://identity-hub.quriospace.workers.dev/api/session", {
+    headers: { cookie: cookie.split(";")[0] }
+  }), previewEnv);
+  assert.equal((await previewSession.json()).user.id, "user-123");
+  const productionSession = await app.fetch(new Request("https://identity-hub.quriospace.workers.dev/api/session", {
+    headers: { cookie: cookie.split(";")[0] }
+  }), env);
+  assert.deepEqual(await productionSession.json(), { user: null });
+});
+
+test("rejects an invalid configured identity cookie name", async () => {
+  const app = createWorker();
+  const response = await app.fetch(new Request("https://identity-hub.quriospace.workers.dev/api/session"), {
+    ...env, IDENTITY_COOKIE_NAME: "bad; name"
+  });
+  assert.equal(response.status, 503);
+});

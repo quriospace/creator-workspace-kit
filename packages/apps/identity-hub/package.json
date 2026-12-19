@@ -32,10 +32,14 @@
             "IDENTITY_PROVIDER_URL",
             "IDENTITY_PROVIDER_PUBLISHABLE_KEY",
             "IDENTITY_COOKIE_DOMAIN",
-            "IDENTITY_ALLOWED_APP_ORIGINS"
+            "IDENTITY_ALLOWED_APP_ORIGINS",
+            "IDENTITY_COOKIE_NAME"
           ],
-          "secrets": ["IDENTITY_COOKIE_SECRET"]
-        }
+          "secrets": [
+            "IDENTITY_COOKIE_SECRET"
+          ]
+        },
+        "previewConfigFile": "./wrangler.preview.jsonc"
       }
     },
     "capabilities": {}

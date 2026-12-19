@@ -35,9 +35,21 @@
       "config": {
         "configFile": "./wrangler.jsonc",
         "runtimeBindings": {
-          "variables": ["TURNSTILE_SITE_KEY", "SOURCE_COMMIT", "IDENTITY_HUB_HOST", "SUPABASE_URL", "AI_ENABLED", "AI_MODEL"],
-          "secrets": ["TURNSTILE_SECRET_KEY", "TURNSTILE_SESSION_SECRET", "SUPABASE_SERVICE_ROLE_KEY"]
-        }
+          "variables": [
+            "TURNSTILE_SITE_KEY",
+            "SOURCE_COMMIT",
+            "IDENTITY_HUB_HOST",
+            "SUPABASE_URL",
+            "AI_ENABLED",
+            "AI_MODEL"
+          ],
+          "secrets": [
+            "TURNSTILE_SECRET_KEY",
+            "TURNSTILE_SESSION_SECRET",
+            "SUPABASE_SERVICE_ROLE_KEY"
+          ]
+        },
+        "previewConfigFile": "./wrangler.preview.jsonc"
       }
     },
     "data": {
@@ -53,12 +65,21 @@
       "turnstile": {
         "package": "@creator-workspace/capability-turnstile",
         "version": "^1.0.0",
-        "config": { "enabled": true }
+        "config": {
+          "enabled": true
+        }
       },
       "data": {
         "package": "@creator-workspace/capability-data",
         "version": "^1.0.0",
-        "config": { "tables": ["collections", "ideas", "tags", "idea_tags"] }
+        "config": {
+          "tables": [
+            "collections",
+            "ideas",
+            "tags",
+            "idea_tags"
+          ]
+        }
       },
       "ai": {
         "package": "@creator-workspace/capability-ai",

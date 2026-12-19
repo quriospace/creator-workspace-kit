@@ -149,3 +149,16 @@ test("normalizes a dot-prefixed artifact entry and rejects parent traversal", as
     await assert.rejects(() => readApplicationManifest(root), /normalized relative path without traversal/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test("deployment lifecycle passes the selected environment to its provider", async () => {
+  const root = await fixture();
+  try {
+    let received = null;
+    await runApplicationLifecycle({
+      applicationDirectory: root, mode: "deploy", deploymentEnvironment: "preview",
+      environment: {},
+      provider: { async deploy({ deploymentEnvironment }) { received = deploymentEnvironment; return { url: "https://fixture.workers.dev" }; } }
+    });
+    assert.equal(received, "preview");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

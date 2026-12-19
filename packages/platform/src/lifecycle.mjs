@@ -44,7 +44,7 @@ function invokeHook({ entryPath, stage, context, results, environment }) {
   });
 }
 
-export async function runApplicationLifecycle({ applicationDirectory, mode = "build", environment = process.env, provider }) {
+export async function runApplicationLifecycle({ applicationDirectory, mode = "build", environment = process.env, provider, deploymentEnvironment = "production" }) {
   if (!["build", "deploy"].includes(mode)) throw new Error("Lifecycle mode must be build or deploy.");
   const app = await readApplicationManifest(applicationDirectory);
   const capabilities = await resolveApplicationCapabilities(app.root, app.contract);
@@ -79,10 +79,12 @@ export async function runApplicationLifecycle({ applicationDirectory, mode = "bu
   if (mode === "deploy") {
     if (!provider || typeof provider.deploy !== "function") throw new Error("A deployment provider is required.");
     logger.info("Deploying application through provider " + app.contract.deployment.provider + ".");
+    if (!["preview", "production"].includes(deploymentEnvironment)) throw new Error("Deployment environment must be preview or production.");
     results.deployment = await provider.deploy({
       applicationDirectory: app.root,
       artifactDirectory: app.artifactDirectory,
       deploymentConfig: app.deploymentConfig,
+      deploymentEnvironment,
       environment,
       application: context.application
     });
