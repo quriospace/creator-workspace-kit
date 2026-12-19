@@ -79,6 +79,7 @@ jobs:
             ${{ steps.resolve.outputs.app_path }}/.creator-workspace-artifact.json
           if-no-files-found: error
           retention-days: 1
+          include-hidden-files: true
       - name: Preserve Preview build and test operation journal
         if: always()
         uses: actions/upload-artifact@v4
