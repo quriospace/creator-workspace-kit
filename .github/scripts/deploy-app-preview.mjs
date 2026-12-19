@@ -1,5 +1,6 @@
 import path from "node:path";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import { appendFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
@@ -31,4 +32,5 @@ if (result.error) throw result.error;
 if (result.status !== 0) throw new Error("Trusted platform deployment failed with exit code " + result.status + ".");
 const deployment = JSON.parse(readFileSync(process.env.RESULT_FILE, "utf8")).data?.deployment;
 if (!deployment?.url) throw new Error("Trusted deployment provider did not return a Preview URL.");
-process.stdout.write("url=" + deployment.url + "\n");
+if (!process.env.GITHUB_OUTPUT) throw new Error("GitHub Actions output file is not available.");
+await appendFile(process.env.GITHUB_OUTPUT, "url=" + deployment.url + "\n", "utf8");

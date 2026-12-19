@@ -84,7 +84,7 @@ Every operation emits a JSON result containing operation, application ID, profil
 ## Security model
 
 - Build, local tests and live tests execute without deployment credentials.
-- The deployment job loads provider implementation and provider config from the trusted base revision, not from the PR source tree.
+- The deployment job loads provider implementation, provider config and the selected application's dependency graph from the trusted base revision, not from the PR source tree. It disables lifecycle scripts during the app-root install, then bootstraps trusted local package dependencies explicitly so Wrangler can resolve runtime providers without executing PR code in the credentialed job.
 - The artifact may come from a PR merge revision but is inspected before deployment. Build writes `.creator-workspace-artifact.json`, a deterministic manifest binding the application identity, source revision, artifact file hashes and declared Worker source hashes. The trusted deployment path verifies its digest and every file hash before invoking the provider.
 - Only explicitly declared runtime bindings are installed; CI/deployment credentials are prohibited.
 - Preview maps to Development resources. Production requires a separate protected environment and explicit dispatch.
