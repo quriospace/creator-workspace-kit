@@ -1,0 +1,192 @@
+name: Run cw command
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      command:
+        description: A single cw command, for example cw workflow deploy --app starter-app
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  execute:
+    if: >-
+      ${{ (github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request &&
+          (startsWith(github.event.comment.body, 'cw ') ||
+           startsWith(github.event.comment.body, '/cw '))) ||
+          (github.event_name == 'workflow_dispatch' &&
+          (startsWith(inputs.command, 'cw ') ||
+           startsWith(inputs.command, '/cw '))) }}
+    runs-on: ${{ vars.PREFERRED_RUNNER || 'ubuntu-latest' }}
+    environment: ${{ (github.event_name == 'issue_comment' || github.ref != 'refs/heads/main') && 'Development' || 'Production' }}
+    concurrency:
+      group: cw-command-${{ github.event_name == 'issue_comment' && github.event.issue.number || github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Resolve exact application revision and command
+        id: target
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            let commandText, sha, repository;
+            if (context.eventName === "issue_comment") {
+              const association = String(context.payload.comment.author_association || "");
+              if (!["OWNER", "MEMBER", "COLLABORATOR"].includes(association)) {
+                throw new Error("Only repository owners, members and collaborators may run PR commands.");
+              }
+              commandText = String(context.payload.comment.body || "").trim();
+              const pr = (await github.rest.pulls.get({ ...repo, pull_number: context.issue.number })).data;
+              repository = pr.head.repo?.full_name;
+              if (repository !== context.repo.owner + "/" + context.repo.repo) {
+                throw new Error("PR commands are limited to pull requests whose head branch is in this repository.");
+              }
+              sha = pr.head.sha;
+            } else {
+              commandText = String(context.payload.inputs?.command || "").trim();
+              repository = context.repo.owner + "/" + context.repo.repo;
+              sha = context.sha;
+            }
+            const normalized = commandText.startsWith("/cw ") ? "cw " + commandText.slice(4) : commandText;
+            if (!normalized.startsWith("cw ")) throw new Error("Commands must start with cw.");
+            core.setOutput("command_text", normalized);
+            core.setOutput("sha", sha);
+            core.setOutput("repository", repository);
+
+      - name: Check out exact application revision
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.target.outputs.repository }}
+          ref: ${{ steps.target.outputs.sha }}
+          persist-credentials: false
+
+      - name: Validate platform pin and application ID
+        id: config
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, appendFile } from "node:fs/promises";
+          const config = JSON.parse(await readFile(".creator-platform.json", "utf8"));
+          const manifest = JSON.parse(await readFile("package.json", "utf8"));
+          if (config.repository !== "quriospace/creator-workspace") throw new Error("Unsupported platform repository.");
+          if (!/^[0-9a-f]{40}$/i.test(config.ref || "")) throw new Error("Platform ref must be a full commit SHA.");
+          if (!/^[a-z][a-z0-9-]{1,48}$/.test(config.appId || "")) throw new Error("Invalid application ID.");
+          if (manifest.creatorWorkspace?.contractVersion !== 2 || manifest.creatorWorkspace?.id !== config.appId) {
+            throw new Error("Application ID must match creatorWorkspace.id in package.json.");
+          }
+          await appendFile(process.env.GITHUB_OUTPUT, "app_id=" + config.appId + "\nplatform_ref=" + config.ref + "\n");
+          NODE
+
+      - name: Check out pinned Creator Workspace platform
+        uses: actions/checkout@v4
+        with:
+          repository: quriospace/creator-workspace
+          ref: ${{ steps.config.outputs.platform_ref }}
+          path: .platform
+          persist-credentials: false
+
+      - name: Add application to the platform workspace
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.target.outputs.repository }}
+          ref: ${{ steps.target.outputs.sha }}
+          path: .platform/packages/apps/${{ steps.config.outputs.app_id }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install combined platform and application dependencies
+        working-directory: .platform
+        run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+
+      - name: Parse command and resolve application through cw
+        id: prepare
+        working-directory: .platform
+        env:
+          CW_COMMAND_TEXT: ${{ steps.target.outputs.command_text }}
+          CW_EXECUTION_PROFILE: ${{ (github.event_name == 'issue_comment' || github.ref != 'refs/heads/main') && 'preview' || 'production' }}
+        run: node packages/platform/cli/bin/cw.mjs command prepare --text "$CW_COMMAND_TEXT"
+
+      - name: Execute through the platform CLI
+        id: execute
+        working-directory: .platform
+        env:
+          CW_COMMAND_TEXT: ${{ steps.target.outputs.command_text }}
+          CW_RESULT_FILE: ${{ runner.temp }}/cw-command-result.json
+          CW_OUTPUT_DIR: .output
+          SOURCE_COMMIT: ${{ steps.target.outputs.sha }}
+          CW_EXECUTION_PROFILE: ${{ (github.event_name == 'issue_comment' || github.ref != 'refs/heads/main') && 'preview' || 'production' }}
+          APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node packages/platform/cli/bin/cw.mjs command execute --text "$CW_COMMAND_TEXT"
+
+      - name: Verify diagnostics
+        id: verify-diagnostics
+        if: always() && steps.prepare.outcome == 'success'
+        continue-on-error: true
+        working-directory: .platform
+        run: node .github/scripts/verify-diagnostics.mjs --directory .output
+
+      - name: Upload diagnostics
+        id: upload-diagnostics
+        if: always() && steps.prepare.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: cw-output-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .platform/.output/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+
+      - name: Calculate command result
+        if: always()
+        working-directory: .platform
+        env:
+          COMMAND_TEXT: ${{ steps.target.outputs.command_text }}
+          SHA: ${{ steps.target.outputs.sha }}
+          RESULT_FILE: ${{ runner.temp }}/cw-command-result.json
+          REPORT_FILE: ${{ runner.temp }}/cw-command-report.json
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          EXECUTE_OUTCOME: ${{ steps.execute.outcome }}
+          DIAGNOSTICS_OUTCOME: ${{ steps.verify-diagnostics.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload-diagnostics.outcome }}
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node .github/scripts/report-command.mjs
+
+      - name: Publish result to workflow summary and PR
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          REPORT_FILE: ${{ runner.temp }}/cw-command-report.json
+          IS_PR: ${{ github.event_name == 'issue_comment' }}
+        with:
+          script: |
+            const fs = require("node:fs");
+            let report;
+            try { report = JSON.parse(fs.readFileSync(process.env.REPORT_FILE, "utf8")); }
+            catch (error) {
+              core.setFailed("Could not read the command report: " + error.message);
+              return;
+            }
+            const heading = "cw command " + (report.success ? "succeeded" : "failed");
+            await core.summary.addHeading(heading).addCodeBlock(report.lines.join("\n")).write();
+            if (process.env.IS_PR === "true") {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: ["### " + heading, "", ...report.lines.map(line => "- " + line)].join("\n")
+              });
+            }
+            if (!report.success) core.setFailed("The platform CLI command did not complete successfully.");
