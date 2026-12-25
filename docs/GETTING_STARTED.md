@@ -15,7 +15,7 @@ cd creator-workspace-kit
 The root `package.json` contains the Creator Workspace repository and exact commit SHA under `creatorWorkspace.workspaces`. Check out that exact revision (the command reads the SHA from the manifest):
 
 ```sh
-PLATFORM_SHA=replace-with-full-sha-from-root-package-json
+PLATFORM_SHA=$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json")).creatorWorkspace.workspaces[0].ref')
 git -C ../creator-workspace fetch origin "$PLATFORM_SHA"
 git -C ../creator-workspace checkout --detach "$PLATFORM_SHA"
 ```
