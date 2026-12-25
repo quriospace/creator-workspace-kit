@@ -1,12 +1,15 @@
 {
-  "name": "@creator-workspace/app-starter",
+  "name": "@creator-workspace/app-starter-app",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.0.0" },
-  "scripts": { "build": "node scripts/build.mjs", "test": "node --test tests/*.test.mjs" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
   "dependencies": {
-    "@creator-workspace/provider-cloudflare-deployment": "file:../../../.creator-workspace/packages/providers/cloudflare-deployment"
+    "@creator-workspace/provider-cloudflare-deployment": "file:../../../../creator-workspace/packages/providers/cloudflare-deployment"
   },
   "creatorWorkspaceApp": {
     "contractVersion": 2,
@@ -15,7 +18,10 @@
     "build": { "command": "npm", "args": ["run", "build"], "environment": [] },
     "tests": {
       "local": [{ "name": "application", "command": "npm", "args": ["test"] }],
-      "live": { "preview": "./tests/live.mjs", "production": "./tests/live.mjs" }
+      "live": {
+        "preview": "./tests/live.mjs",
+        "production": "./tests/live.mjs"
+      }
     },
     "deployment": {
       "provider": "@creator-workspace/provider-cloudflare-deployment",

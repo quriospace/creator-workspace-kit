@@ -1,37 +1,48 @@
 # Creator Workspace Kit
 
-A template for standalone workspaces that host applications and register [Creator Workspace](https://github.com/quriospace/creator-workspace) as an additional workspace.
+A self-contained template for building and deploying an independent application with Creator Workspace.
 
-Apps live under `packages/apps/<app-id>`, matching Creator Workspace's layout. The standalone root registers the pinned checkout at `.creator-workspace`. The CLI runs from this repository root and discovers applications from both workspaces without copying or staging source. GitHub command execution reuses the pinned platform workflow rather than maintaining a second implementation.
+## Repository layout
 
-## Create an application
+Clone this repository beside Creator Workspace so both workspaces share one parent directory:
 
-1. Create a repository from this template.
-2. Initialize the app: `npm run init -- --id <application-id> --name "My Product"`.
-3. Read `.creator-platform.json` and check out its exact Creator Workspace `ref` into `.creator-workspace/`.
-4. Install dependencies separately: `npm ci --prefix .creator-workspace`, then `npm install` from this repository root.
-5. Create GitHub Environments named `Development` and `Production`; configure the values in [configuration](docs/CONFIGURATION.md).
-6. Run `npm test` and `npm run build`.
-7. Open a PR and comment `cw test --app <application-id>`.
-8. Deploy Preview with `cw workflow deploy --app <application-id>`.
-9. After review and merge, dispatch the same command from `main` for Production.
-
-The kit's command workflow is only a trigger/caller. It invokes the reusable command workflow from the exact same pinned Creator Workspace commit checked out at `.creator-workspace`. The shared workflow keeps the standalone root as the working directory, installs both workspaces separately, and owns CLI execution and diagnostics.
-
-## Local development
-
-The pinned checkout is required before installing the app's provider dependency:
-
-```sh
-npm ci --prefix .creator-workspace
-npm install
-npm test
-npm run build
+```text
+root/
+└── workspaces/
+    ├── creator-workspace/
+    └── creator-workspace-kit/
 ```
 
-Creator Workspace packages are private today. The app explicitly references its provider in the pinned checkout; publication can replace this local source reference when a supported package distribution channel exists. See [platform integration](docs/PLATFORM_INTEGRATION.md).
+The kit owns application source and its root `package.json`. Creator Workspace owns the CLI, registry, contracts, operation implementations, providers and reusable GitHub Actions workflow. Both are ordinary workspaces. The kit registers Creator Workspace by relative path and a full commit SHA in `creatorWorkspace.workspaces`; no separate platform pin file is used.
 
-## Documentation
+## Create your application
+
+1. Create a repository from this template.
+2. Clone Creator Workspace at the revision declared in this repository's root `package.json` into the sibling `../creator-workspace` directory.
+3. Install dependencies independently in each workspace (see [getting started](docs/GETTING_STARTED.md)).
+4. Initialize the app with `npm run init -- --id my-product --name "My Product"`.
+5. Configure GitHub Environments and required secrets (see [configuration](docs/CONFIGURATION.md)).
+6. Run `npm test`, `npm run build`, and `npm run format:check`.
+7. Open a PR and comment `cw test --app my-product`.
+8. Deploy Preview with `cw workflow deploy --app my-product`.
+9. After review and merge, dispatch the same command from `main` for Production.
+
+## Useful commands
+
+```sh
+npm run cw -- apps list
+npm run cw -- build --all
+npm run cw -- test --all
+npm run cw -- workflow deploy --app my-product
+npm run format
+npm run format:check
+```
+
+## How execution works
+
+The kit workflow is a thin trigger adapter. It calls the reusable workflow in the pinned Creator Workspace revision. That reusable workflow checks out the caller and all registered workspaces beneath `root/workspaces`, installs dependencies independently in each workspace, and runs the same CLI workflow from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
+
+All operational guidance is in this repository:
 
 - [Getting started](docs/GETTING_STARTED.md)
 - [Architecture and ownership](docs/ARCHITECTURE.md)

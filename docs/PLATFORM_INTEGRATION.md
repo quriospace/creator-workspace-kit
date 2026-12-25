@@ -1,38 +1,48 @@
 # Platform integration and version pinning
 
-## Current consumption model
+## Workspace registration
 
-Creator Workspace packages are developed in the `quriospace/creator-workspace` npm-workspace repository. Its CLI and internal packages are private and are not independently published for arbitrary npm consumers.
+The root `package.json` is the single source of truth for workspace registration and remote source pins:
 
-This template consumes the platform as a pinned source checkout and reuses its GitHub command workflow. It does not copy the platform workflow or its helper scripts:
+```json
+{
+  "creatorWorkspace": {
+    "contractVersion": 1,
+    "appId": "starter-app",
+    "workspaces": [
+      {
+        "path": "../creator-workspace",
+        "repository": "quriospace/creator-workspace",
+        "ref": "08cf1205108775cfdf31feb6641dd2ac75953216"
+      }
+    ]
+  }
+}
+```
 
-1. `.creator-platform.json` records the platform repository, full commit SHA and starter app ID. The root `package.json` separately registers `.creator-workspace` through `creatorWorkspace.workspaces`.
-2. `.github/workflows/cw-command.yml` owns only the kit's PR-comment/manual-dispatch triggers. It calls the platform's `cw-command.yml` reusable workflow at the same full commit SHA recorded in `.creator-platform.json`.
-3. The reusable workflow checks out the exact standalone app revision at the repository root, validates the root workspace registration, application contract and platform pin, then checks out that pinned Creator Workspace revision into `.creator-workspace/`.
-4. It installs Creator Workspace dependencies inside `.creator-workspace` using that repository's lockfile, then installs standalone app dependencies from the standalone root without creating or sharing a lockfile.
-5. The reusable workflow invokes the platform CLI and its diagnostics/reporting helpers from the pinned checkout while keeping the working directory at the standalone root.
-6. The CLI registry discovers applications in both workspaces. No app source is copied into Creator Workspace and no dependency trees or lockfiles are merged.
+The `path` is relative to this workspace. The same relative path works when repositories are cloned under `root/workspaces` and when the CLI discovers the graph locally. The full commit SHA is used for both source checkout and the reusable workflow reference.
 
-The root npm `workspaces` field installs only `packages/apps/*`. The separate `creatorWorkspace.workspaces` field controls registry discovery. Each repository retains its own lockfile and `node_modules`.
+## Reusable workflow
 
-## Pin contract
+The kit's `.github/workflows/cw-command.yml` owns only PR-comment and manual-dispatch triggers. It calls:
 
-- `repository` must be `quriospace/creator-workspace`.
-- `ref` must be a full 40-character commit SHA.
-- `appId` must match `creatorWorkspaceApp.id` in `packages/apps/<app-id>/package.json`.
-- The root `package.json` must register `.creator-workspace` under `creatorWorkspace.workspaces`.
-- The reusable workflow's `uses: .../cw-command.yml@<sha>` reference and its `platformRef` input must both equal `.creator-platform.json`'s `ref`.
+```yaml
+uses: quriospace/creator-workspace/.github/workflows/cw-command-reusable.yml@08cf1205108775cfdf31feb6641dd2ac75953216
+```
 
-GitHub requires a reusable workflow reference in `uses` to be a static ref. Keep the three platform references synchronized when upgrading. The shared workflow rejects a mismatch between its checked-out platform ref and `.creator-platform.json`. Do not use `main` as the platform ref.
+The reusable workflow checks out the exact caller revision and traverses `creatorWorkspace.workspaces`. Every remote workspace is checked out at its declared full SHA under the common `root/workspaces` directory. Dependencies are installed independently in each workspace. CLI execution and diagnostics run from the caller workspace, using the CLI and helper scripts from the registered Creator Workspace checkout.
+
+If Creator Workspace is private, configure repository secret `CREATOR_WORKSPACE_READ_TOKEN` with read access to it.
 
 ## Upgrade procedure
 
-1. Review platform changes and contract compatibility in Creator Workspace.
-2. Select a known platform commit and validate its reusable workflow support.
-3. Update `ref` in `.creator-platform.json`, the reusable workflow `uses` SHA and the `platformRef` input together.
-4. Install each workspace's dependencies separately and run application tests/build plus Development platform validation.
-5. Verify Preview deployment and live tests before adopting the pin.
+1. Review the desired Creator Workspace commit and its workspace contract.
+2. Update the `ref` under `creatorWorkspace.workspaces` in root `package.json`.
+3. Update the static SHA in `.github/workflows/cw-command.yml` to the same commit.
+4. Check out that revision beside this repository and reinstall each workspace independently.
+5. Run app tests/build and the platform validation commands.
+6. Verify Preview deployment and live tests before merging the pin update.
 
-The app currently declares its provider dependency as a local reference into the pinned checkout because Creator Workspace packages are private. The root override similarly points the provider's private platform-contracts dependency at the pinned checkout. Replace these local references with versioned dependencies when the platform publishes packages through a supported registry and release policy.
+Do not use a moving branch name for either reference. The workflow reference and package manifest pin must remain identical.
 
-See the platform [package distribution policy](https://github.com/quriospace/creator-workspace/blob/main/docs/PACKAGE_DISTRIBUTION.md) and [versioning policy](https://github.com/quriospace/creator-workspace/blob/main/governance/VERSIONING.md).
+Creator Workspace packages are private today. The app references its provider package from the pinned source checkout, and the root override resolves the provider's private platform-contracts dependency from that checkout. When the platform publishes packages through a supported registry and release policy, these local file dependencies can be replaced with versioned dependencies.

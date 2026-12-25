@@ -1,44 +1,38 @@
 # Architecture and ownership
 
+## Workspace layout
+
+Every repository is an ordinary workspace beneath one common parent:
+
 ```text
-Standalone workspace (this repository)
-  ├── package.json: npm workspaces + creatorWorkspace registration
-  ├── packages/apps/<app-id>: application code, manifest and dependencies
-  ├── .github/workflows/cw-command.yml: thin caller; no duplicated runner logic
-  └── .creator-workspace/: pinned Creator Workspace checkout (ignored)
-              │ reusable command workflow + registry discovery; no source staging
-              ▼
-Creator Workspace: CLI, registry, contracts, operations, orchestration, providers, runtime and diagnostics
+root/
+└── workspaces/
+    ├── creator-workspace/
+    └── creator-workspace-kit/
 ```
+
+The kit root `package.json` registers Creator Workspace using a relative path, repository name and full commit SHA. The same declaration drives local registry discovery and GitHub Actions checkout. There is no special `.creator-platform.json` file or platform-only workflow mode.
+
+## Ownership
 
 | Concern | Owner |
 | --- | --- |
 | Product behavior, routes, UI, Worker code and app dependencies | Application |
-| Manifest, build scripts, tests, live assertions and migrations | Application |
+| Application manifest, build scripts, tests and live assertions | Application |
+| CLI, registry, contracts and workspace discovery | Creator Workspace |
 | Generic operation execution and orchestration | Creator Workspace |
-| Registry, contracts, providers, capabilities and runtime | Creator Workspace |
-| Command workflow, revision resolution, diagnostics and reporting | Creator Workspace reusable workflow |
-| Trigger selection and pinned workflow reference | Standalone workflow |
-| GitHub permissions, secrets and environment selection | Calling workflow context / GitHub Environments |
+| Deployment, migration and runtime providers | Creator Workspace |
+| Shared GitHub command workflow, diagnostics and reporting | Creator Workspace |
+| PR-comment/manual-dispatch triggers | Calling workspace |
 
-## Workspace model
+## Execution
 
-The standalone root is the CLI working directory. Its root `package.json` registers `.creator-workspace` under `creatorWorkspace.workspaces` and separately declares npm workspaces for `packages/apps/*`. Registry registration controls discovery; npm workspaces install this repository's own app packages.
+The CLI is invoked from the workspace that owns the selected application. It discovers the current workspace and its registered workspace graph. The reusable GitHub workflow checks out the caller and all registered remote workspaces beneath `root/workspaces`, then installs dependencies independently in each workspace.
 
-The registry discovers apps from both workspaces. Each app retains its actual owning workspace and root. The CLI does not change directory to `.creator-workspace`, copy application source, combine lockfiles or merge `node_modules`.
+Each workspace retains its own package manifest, lockfile and `node_modules`. Registration does not copy source, merge dependencies or make another workspace's packages automatically available. Apps declare the providers and capabilities they consume in their own package manifest.
 
 ## Workflow reuse
 
-The kit workflow contains only the two entry triggers and a call to the pinned Creator Workspace reusable workflow. The platform workflow owns authorization, exact revision checkout, pin/manifest validation, separate dependency installation, CLI preparation/execution, diagnostics, result reporting and PR comments. Keep its static `uses` SHA and `.creator-platform.json` ref synchronized.
+`.github/workflows/cw-command.yml` contains only the entry triggers and a call to the pinned reusable workflow in Creator Workspace. The reusable workflow owns revision resolution, workspace checkout, dependency installation, CLI preparation/execution, diagnostics, result reporting and PR comments. The platform repository uses the same reusable workflow through its own thin trigger workflow.
 
-## Boundary rules
-
-1. Applications declare; the platform executes. Keep product-specific behavior and lifecycle inputs in the app.
-2. Capabilities define provider-neutral behavior; providers implement infrastructure.
-3. Runtime is request-time only; do not add build/deploy orchestration to Worker code.
-4. GitHub checkout, permissions, secret exposure and environment selection stay in the calling workflow context.
-5. Do not vendor platform source or duplicate the platform command workflow. The reusable workflow checks out a pinned revision into ignored `.creator-workspace/`.
-6. Apps declare providers/capabilities they consume. Workspace registration alone does not expose packages or install app dependencies.
-7. Migrations are explicit plan/apply operations, never part of build, deploy or Worker startup.
-
-See the platform [architecture guide](https://github.com/quriospace/creator-workspace/blob/main/docs/CREATOR_WORKSPACE_ARCHITECTURE.md) and [workspace model](https://github.com/quriospace/creator-workspace/blob/main/docs/WORKSPACES.md).
+The workflow reference SHA and the root `creatorWorkspace.workspaces[].ref` must match. GitHub requires the `uses` reference to be static; keep both values synchronized when upgrading the platform pin.

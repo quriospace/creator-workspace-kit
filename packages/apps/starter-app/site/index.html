@@ -1,26 +1,38 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="An application built with Creator Workspace.">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An application built with Creator Workspace."
+    />
     <title>Starter App</title>
-    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <main>
       <p class="eyebrow">CREATOR WORKSPACE</p>
       <h1>Your application starts here.</h1>
-      <p>This is a minimal independent application. Replace this page and the Worker routes with your product.</p>
+      <p>
+        This is a minimal independent application. Replace this page and the
+        Worker routes with your product.
+      </p>
       <p class="status" id="status">Checking application health…</p>
     </main>
     <script>
-      fetch("/health").then(response => response.json()).then(data => {
-        document.querySelector("#status").textContent =
-          data.status === "ok" ? "Application is running." : "Application health check failed.";
-      }).catch(() => {
-        document.querySelector("#status").textContent = "Application health check failed.";
-      });
+      fetch("/health")
+        .then((response) => response.json())
+        .then((data) => {
+          document.querySelector("#status").textContent =
+            data.status === "ok"
+              ? "Application is running."
+              : "Application health check failed.";
+        })
+        .catch(() => {
+          document.querySelector("#status").textContent =
+            "Application health check failed.";
+        });
     </script>
   </body>
 </html>

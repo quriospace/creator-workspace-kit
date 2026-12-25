@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: A single cw command, for example cw workflow deploy --app starter-app
+        description: A single cw command, for example cw workflow deploy --app my-product
         required: true
         type: string
 
@@ -16,21 +16,15 @@ permissions:
   pull-requests: write
 
 jobs:
-  execute:
+  command:
     if: >-
-      ${{ (github.event_name == 'issue_comment' &&
-          github.event.issue.pull_request &&
-          (startsWith(github.event.comment.body, 'cw ') ||
-           startsWith(github.event.comment.body, '/cw '))) ||
+      ${{ (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+          (startsWith(github.event.comment.body, 'cw ') || startsWith(github.event.comment.body, '/cw '))) ||
           (github.event_name == 'workflow_dispatch' &&
-          (startsWith(inputs.command, 'cw ') ||
-           startsWith(inputs.command, '/cw '))) }}
-    uses: quriospace/creator-workspace/.github/workflows/cw-command.yml@6dd411bbbce9d7964e6c97e9deb3bc43b7b0ba71
+          (startsWith(inputs.command, 'cw ') || startsWith(inputs.command, '/cw '))) }}
+    uses: quriospace/creator-workspace/.github/workflows/cw-command-reusable.yml@08cf1205108775cfdf31feb6641dd2ac75953216
     with:
       command: ${{ github.event.comment.body || inputs.command }}
-      platformRef: 6dd411bbbce9d7964e6c97e9deb3bc43b7b0ba71
-      platformRepository: quriospace/creator-workspace
-      platformPath: .creator-workspace
       eventName: ${{ github.event_name }}
       pullRequestNumber: ${{ github.event.issue.number || 0 }}
       commentAuthorAssociation: ${{ github.event.comment.author_association || '' }}
