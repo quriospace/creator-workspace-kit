@@ -13,7 +13,7 @@ The root `package.json` is the single source of truth for workspace registration
       {
         "path": "../creator-workspace",
         "repository": "quriospace/creator-workspace",
-        "ref": "a5a5786ea7ae60fe9612197c3e741b5981ed1db5"
+        "ref": "68a44362ed96ad7a8571a4a82c27fd4d9ad48442"
       }
     ]
   }
@@ -27,7 +27,7 @@ The `path` is relative to this workspace. The same relative path works when repo
 The kit's `.github/workflows/cw-command.yml` owns only PR-comment and manual-dispatch triggers. It calls:
 
 ```yaml
-uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@a5a5786ea7ae60fe9612197c3e741b5981ed1db5
+uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@68a44362ed96ad7a8571a4a82c27fd4d9ad48442
 ```
 
 The reusable workflow checks out its own pinned Creator Workspace revision for the shared helper scripts, then checks out the exact caller revision and traverses `creatorWorkspace.workspaces`. Every remote workspace is checked out at its declared full SHA under the common `root/workspaces` directory. Dependencies are installed independently in each workspace. CLI execution and diagnostics run from the caller workspace, using the CLI and helper scripts from the registered Creator Workspace checkout. Workflow JavaScript lives in versioned `.github/scripts/` modules; changing those scripts does not require copying logic into or editing the workflow YAML.

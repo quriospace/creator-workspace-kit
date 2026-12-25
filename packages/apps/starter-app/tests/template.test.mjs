@@ -15,7 +15,7 @@ test("root package registers the pinned Creator Workspace source and reusable wo
   assert.equal(source.path, "../creator-workspace");
   assert.equal(source.repository, "quriospace/creator-workspace");
   assert.match(source.ref, /^[0-9a-f]{40}$/i);
-  const workflowRef = workflow.match(/cw-command-reusable\.yml@([0-9a-f]{40})/);
+  const workflowRef = workflow.match(/run-cw-command\.yml@([0-9a-f]{40})/);
   assert.ok(workflowRef, "the command workflow must call a pinned reusable workflow");
   assert.equal(workflowRef[1], source.ref);
 });
