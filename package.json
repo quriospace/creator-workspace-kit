@@ -24,7 +24,7 @@
     "workspaces": [{
       "path": "../creator-workspace",
       "repository": "quriospace/creator-workspace",
-      "ref": "08cf1205108775cfdf31feb6641dd2ac75953216"
+      "ref": "c883dc14c8b6c5e58a2e7cbc3fd492d1b93fa2d9"
     }]
   }
 }
