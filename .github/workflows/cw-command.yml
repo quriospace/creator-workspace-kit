@@ -22,7 +22,7 @@ jobs:
           (startsWith(github.event.comment.body, 'cw ') || startsWith(github.event.comment.body, '/cw '))) ||
           (github.event_name == 'workflow_dispatch' &&
           (startsWith(inputs.command, 'cw ') || startsWith(inputs.command, '/cw '))) }}
-    uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@52711c45714959dcfa78f4716e6efb77fce3ab85
+    uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@716bf17459afcc63ab6b70f07af12857ad4f943e
     with:
       command: ${{ github.event.comment.body || inputs.command }}
       eventName: ${{ github.event_name }}
