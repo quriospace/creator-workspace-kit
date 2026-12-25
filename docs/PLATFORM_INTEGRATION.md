@@ -13,7 +13,7 @@ The root `package.json` is the single source of truth for workspace registration
       {
         "path": "../creator-workspace",
         "repository": "quriospace/creator-workspace",
-        "ref": "c883dc14c8b6c5e58a2e7cbc3fd492d1b93fa2d9"
+        "ref": "a5a5786ea7ae60fe9612197c3e741b5981ed1db5"
       }
     ]
   }
@@ -27,10 +27,10 @@ The `path` is relative to this workspace. The same relative path works when repo
 The kit's `.github/workflows/cw-command.yml` owns only PR-comment and manual-dispatch triggers. It calls:
 
 ```yaml
-uses: quriospace/creator-workspace/.github/workflows/cw-command-reusable.yml@c883dc14c8b6c5e58a2e7cbc3fd492d1b93fa2d9
+uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@a5a5786ea7ae60fe9612197c3e741b5981ed1db5
 ```
 
-The reusable workflow checks out the exact caller revision and traverses `creatorWorkspace.workspaces`. Every remote workspace is checked out at its declared full SHA under the common `root/workspaces` directory. Dependencies are installed independently in each workspace. CLI execution and diagnostics run from the caller workspace, using the CLI and helper scripts from the registered Creator Workspace checkout.
+The reusable workflow checks out its own pinned Creator Workspace revision for the shared helper scripts, then checks out the exact caller revision and traverses `creatorWorkspace.workspaces`. Every remote workspace is checked out at its declared full SHA under the common `root/workspaces` directory. Dependencies are installed independently in each workspace. CLI execution and diagnostics run from the caller workspace, using the CLI and helper scripts from the registered Creator Workspace checkout. Workflow JavaScript lives in versioned `.github/scripts/` modules; changing those scripts does not require copying logic into or editing the workflow YAML.
 
 If Creator Workspace is private, configure repository secret `CREATOR_WORKSPACE_READ_TOKEN` with read access to it.
 
@@ -45,4 +45,4 @@ If Creator Workspace is private, configure repository secret `CREATOR_WORKSPACE_
 
 Do not use a moving branch name for either reference. The workflow reference and package manifest pin must remain identical.
 
-Creator Workspace packages are private today. The app references its provider package from the pinned source checkout, and the root override resolves the provider's private platform-contracts dependency from that checkout. When the platform publishes packages through a supported registry and release policy, these local file dependencies can be replaced with versioned dependencies.
+Creator Workspace packages are private today. The app declares its provider as a normal semver dependency. The root `overrides` map resolves both the provider and its private platform-contracts dependency from the pinned sibling checkout. The app manifest therefore contains no cross-repository `file:` paths. When the platform publishes packages through a supported registry and release policy, the root overrides can be removed.

@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "packageManager": "npm@10.9.2",
-  "engines": { "node": ">=22.0.0", "npm": ">=10.0.0" },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
   "workspaces": ["packages/apps/*"],
   "scripts": {
     "init": "node scripts/init.mjs",
@@ -14,17 +17,22 @@
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
-  "devDependencies": { "prettier": "^3.6.2" },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  },
   "overrides": {
-    "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts"
+    "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts",
+    "@creator-workspace/provider-cloudflare-deployment": "file:../creator-workspace/packages/providers/cloudflare-deployment"
   },
   "creatorWorkspace": {
     "contractVersion": 1,
     "appId": "starter-app",
-    "workspaces": [{
-      "path": "../creator-workspace",
-      "repository": "quriospace/creator-workspace",
-      "ref": "c883dc14c8b6c5e58a2e7cbc3fd492d1b93fa2d9"
-    }]
+    "workspaces": [
+      {
+        "path": "../creator-workspace",
+        "repository": "quriospace/creator-workspace",
+        "ref": "a5a5786ea7ae60fe9612197c3e741b5981ed1db5"
+      }
+    ]
   }
 }

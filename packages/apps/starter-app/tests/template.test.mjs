@@ -34,6 +34,14 @@ test("application declares tests, deployment profiles and its provider dependenc
     "SOURCE_COMMIT",
     "APP_ID",
   ]);
-  assert.ok(app.dependencies["@creator-workspace/provider-cloudflare-deployment"]);
+  assert.equal(app.dependencies["@creator-workspace/provider-cloudflare-deployment"], "^0.2.0");
+  assert.equal(
+    workspace.overrides["@creator-workspace/provider-cloudflare-deployment"],
+    "file:../creator-workspace/packages/providers/cloudflare-deployment",
+  );
   assert.equal(Object.hasOwn(app.dependencies, "@creator-workspace/platform-cli"), false);
+  assert.equal(
+    workspace.overrides["@creator-workspace/platform-contracts"],
+    "file:../creator-workspace/packages/platform/contracts",
+  );
 });

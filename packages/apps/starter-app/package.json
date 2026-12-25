@@ -3,21 +3,36 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@creator-workspace/provider-cloudflare-deployment": "file:../../../../creator-workspace/packages/providers/cloudflare-deployment"
+    "@creator-workspace/provider-cloudflare-deployment": "^0.2.0"
   },
   "creatorWorkspaceApp": {
     "contractVersion": 2,
     "id": "starter-app",
-    "artifact": { "directory": "dist", "entry": "index.html" },
-    "build": { "command": "npm", "args": ["run", "build"], "environment": [] },
+    "artifact": {
+      "directory": "dist",
+      "entry": "index.html"
+    },
+    "build": {
+      "command": "npm",
+      "args": ["run", "build"],
+      "environment": []
+    },
     "tests": {
-      "local": [{ "name": "application", "command": "npm", "args": ["test"] }],
+      "local": [
+        {
+          "name": "application",
+          "command": "npm",
+          "args": ["test"]
+        }
+      ],
       "live": {
         "preview": "./tests/live.mjs",
         "production": "./tests/live.mjs"
@@ -28,11 +43,17 @@
       "profiles": {
         "preview": {
           "configFile": "./wrangler.preview.jsonc",
-          "runtimeBindings": { "variables": ["SOURCE_COMMIT", "APP_ID"], "secrets": [] }
+          "runtimeBindings": {
+            "variables": ["SOURCE_COMMIT", "APP_ID"],
+            "secrets": []
+          }
         },
         "production": {
           "configFile": "./wrangler.jsonc",
-          "runtimeBindings": { "variables": ["SOURCE_COMMIT", "APP_ID"], "secrets": [] }
+          "runtimeBindings": {
+            "variables": ["SOURCE_COMMIT", "APP_ID"],
+            "secrets": []
+          }
         }
       },
       "sourceDirectories": ["worker"]
