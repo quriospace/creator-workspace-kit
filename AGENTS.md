@@ -5,15 +5,16 @@ This is a standalone workspace that registers a pinned Creator Workspace checkou
 ## Ownership boundaries
 
 - This repository owns its workspace manifest and apps under `packages/apps`.
-- Creator Workspace owns the `cw` CLI, registry, contracts, generic operations, orchestration, providers, runtime and reusable capabilities.
+- Creator Workspace owns the `cw` CLI, registry, contracts, generic operations, orchestration, providers, runtime, reusable capabilities and the shared GitHub command workflow.
 - Root `creatorWorkspace.workspaces` registers `.creator-workspace` for discovery. Root npm `workspaces` installs only this repository's apps.
-- The GitHub workflow selects the exact revision/environment, checks out Creator Workspace into `.creator-workspace`, installs each workspace separately and invokes the CLI without changing the standalone root working directory.
-- Never copy app source into Creator Workspace, merge dependency trees, vendor platform packages or fork generic operation logic.
+- The kit GitHub workflow owns PR-comment/manual-dispatch triggers and calls the pinned Creator Workspace reusable workflow. Keep the workflow `uses` SHA, `platformRef` input and `.creator-platform.json` ref identical.
+- The reusable workflow checks out the exact app revision and platform pin, installs each workspace separately and invokes the CLI without changing the standalone root working directory.
+- Never copy app source into Creator Workspace, merge dependency trees, vendor platform packages, duplicate the command workflow or fork generic operation logic.
 - Apps declare the provider/capability packages they consume. Workspace registration alone does not expose packages to an app.
 
 ## Change workflow
 
-1. Identify whether the change belongs to the app, platform or GitHub adapter.
+1. Identify whether the change belongs to the app, platform or GitHub trigger adapter.
 2. Keep product-specific behavior and lifecycle declarations in the app package.
 3. Update application tests and `creatorWorkspaceApp` when lifecycle declarations change.
 4. Run `npm test` and `npm run build` for application changes.

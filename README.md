@@ -2,7 +2,7 @@
 
 A template for standalone workspaces that host applications and register [Creator Workspace](https://github.com/quriospace/creator-workspace) as an additional workspace.
 
-Apps live under `packages/apps/<app-id>`, matching Creator Workspace's layout. The standalone root registers the pinned checkout at `.creator-workspace`. The CLI runs from this repository root and discovers applications from both workspaces without copying or staging source.
+Apps live under `packages/apps/<app-id>`, matching Creator Workspace's layout. The standalone root registers the pinned checkout at `.creator-workspace`. The CLI runs from this repository root and discovers applications from both workspaces without copying or staging source. GitHub command execution reuses the pinned platform workflow rather than maintaining a second implementation.
 
 ## Create an application
 
@@ -16,7 +16,7 @@ Apps live under `packages/apps/<app-id>`, matching Creator Workspace's layout. T
 8. Deploy Preview with `cw workflow deploy --app <application-id>`.
 9. After review and merge, dispatch the same command from `main` for Production.
 
-The command workflow checks out the exact standalone revision and pinned Creator Workspace revision, installs each dependency graph separately, keeps its working directory at the standalone root, and invokes the CLI from `.creator-workspace`.
+The kit's command workflow is only a trigger/caller. It invokes the reusable command workflow from the exact same pinned Creator Workspace commit checked out at `.creator-workspace`. The shared workflow keeps the standalone root as the working directory, installs both workspaces separately, and owns CLI execution and diagnostics.
 
 ## Local development
 
