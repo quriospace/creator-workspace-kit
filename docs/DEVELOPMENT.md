@@ -1,32 +1,32 @@
 # Development, testing and deployment
 
-## Local application checks
+## Local checks
+
+The pinned Creator Workspace checkout is required before installing the app provider dependency:
 
 ```sh
+npm ci --prefix .creator-workspace
 npm install
 npm test
 npm run build
 ```
 
-The build copies `site/` into `dist/`. The Worker serves static assets and exposes a no-store `/health` endpoint.
+The root npm scripts run app workspaces under `packages/apps/*`. Each app builds its own `dist/`; its Worker serves static assets and exposes a no-store `/health` endpoint.
 
 ## Platform commands
 
-Platform commands run through GitHub Actions to assemble the pinned platform revision consistently. Comment on a PR:
+The single manual command workflow accepts PR comments and workflow dispatch:
 
 ```text
 cw apps list
-cw validate packages --group must
-cw test --app starter-app
-cw build --app starter-app
-cw workflow deploy --app starter-app
+cw test --app my-product
+cw build --app my-product
+cw workflow deploy --app my-product
 ```
 
-Manual dispatch from a non-main branch uses Development. Manual dispatch from `main` uses Production.
+PR comments and non-main dispatches use Development. Dispatch from `main` uses Production. No automatic push/PR validation workflow is installed.
 
 ## Deployment lifecycle
-
-The platform deploy workflow runs:
 
 ```text
 prepare: application tests -> build
@@ -35,14 +35,6 @@ verify:  application live tests
 all:     prepare -> deploy -> verify
 ```
 
-Dry-run prepares and validates without uploading a Worker or writing secrets. If migrations are added, plan/apply remains explicit.
-
-## Validation semantics
-
-- `npm test` verifies application behavior without external services.
-- `npm run build` verifies the artifact can be produced.
-- `cw validate packages` validates selected platform packages; it does not replace app tests.
-- `cw workflow deploy` runs tests, build, deployment and live assertions.
-- An upload is not a verified deployment if live verification fails.
+Dry-run does not upload a Worker or write secrets. Migrations, if added, remain explicit plan/apply operations.
 
 Review the exact workflow run and diagnostics artifact. Never infer current success from an older run.

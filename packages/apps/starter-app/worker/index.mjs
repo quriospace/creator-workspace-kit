@@ -4,7 +4,7 @@ export function createWorker() {
       const url = new URL(request.url);
       if (url.pathname === "/health" && request.method === "GET") {
         return Response.json({
-          application: "starter-app",
+          application: env.APP_ID,
           status: "ok",
           sourceCommit: env.SOURCE_COMMIT || null
         }, { headers: { "cache-control": "no-store" } });
@@ -19,5 +19,4 @@ export function createWorker() {
     }
   };
 }
-
 export default createWorker();

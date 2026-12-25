@@ -62,64 +62,63 @@ jobs:
             core.setOutput("sha", sha);
             core.setOutput("repository", repository);
 
-      - name: Check out exact application revision
+      - name: Check out exact standalone workspace revision
         uses: actions/checkout@v4
         with:
           repository: ${{ steps.target.outputs.repository }}
           ref: ${{ steps.target.outputs.sha }}
           persist-credentials: false
 
-      - name: Validate platform pin and application ID
+      - name: Validate workspace manifest, platform pin and app ID
         id: config
         run: |
           node --input-type=module <<'NODE'
           import { readFile, appendFile } from "node:fs/promises";
-          const config = JSON.parse(await readFile(".creator-platform.json", "utf8"));
-          const manifest = JSON.parse(await readFile("package.json", "utf8"));
-          if (config.repository !== "quriospace/creator-workspace") throw new Error("Unsupported platform repository.");
-          if (!/^[0-9a-f]{40}$/i.test(config.ref || "")) throw new Error("Platform ref must be a full commit SHA.");
-          if (!/^[a-z][a-z0-9-]{1,48}$/.test(config.appId || "")) throw new Error("Invalid application ID.");
-          if (manifest.creatorWorkspace?.contractVersion !== 2 || manifest.creatorWorkspace?.id !== config.appId) {
-            throw new Error("Application ID must match creatorWorkspace.id in package.json.");
+          const pin = JSON.parse(await readFile(".creator-platform.json", "utf8"));
+          const root = JSON.parse(await readFile("package.json", "utf8"));
+          if (pin.repository !== "quriospace/creator-workspace") throw new Error("Unsupported Creator Workspace repository.");
+          if (!/^[0-9a-f]{40}$/i.test(pin.ref || "")) throw new Error("Creator Workspace ref must be a full commit SHA.");
+          if (!/^[a-z][a-z0-9-]{1,48}$/.test(pin.appId || "")) throw new Error("Invalid application ID.");
+          if (root.creatorWorkspace?.contractVersion !== 1 ||
+              !root.creatorWorkspace.workspaces?.includes(".creator-workspace")) {
+            throw new Error("Root package.json must register .creator-workspace under creatorWorkspace.workspaces.");
           }
-          await appendFile(process.env.GITHUB_OUTPUT, "app_id=" + config.appId + "\nplatform_ref=" + config.ref + "\n");
+          if (!root.workspaces?.includes("packages/apps/*")) throw new Error("Root npm workspaces must include packages/apps/*.");
+          const app = JSON.parse(await readFile("packages/apps/" + pin.appId + "/package.json", "utf8"));
+          if (app.creatorWorkspaceApp?.contractVersion !== 2 || app.creatorWorkspaceApp?.id !== pin.appId) {
+            throw new Error("Pin appId must match creatorWorkspaceApp.id in packages/apps/<app-id>/package.json.");
+          }
+          await appendFile(process.env.GITHUB_OUTPUT, "app_id=" + pin.appId + "\nplatform_ref=" + pin.ref + "\n");
           NODE
 
-      - name: Check out pinned Creator Workspace platform
+      - name: Check out pinned Creator Workspace
         uses: actions/checkout@v4
         with:
           repository: quriospace/creator-workspace
           ref: ${{ steps.config.outputs.platform_ref }}
-          path: .platform
-          persist-credentials: false
-
-      - name: Add application to the platform workspace
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ steps.target.outputs.repository }}
-          ref: ${{ steps.target.outputs.sha }}
-          path: .platform/packages/apps/${{ steps.config.outputs.app_id }}
+          path: .creator-workspace
           persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install combined platform and application dependencies
-        working-directory: .platform
+      - name: Install Creator Workspace dependencies
+        working-directory: .creator-workspace
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Install standalone workspace and app dependencies
         run: npm install --ignore-scripts --no-audit --no-fund --package-lock=false
 
-      - name: Parse command and resolve application through cw
+      - name: Parse command and resolve applications through cw
         id: prepare
-        working-directory: .platform
         env:
           CW_COMMAND_TEXT: ${{ steps.target.outputs.command_text }}
           CW_EXECUTION_PROFILE: ${{ (github.event_name == 'issue_comment' || github.ref != 'refs/heads/main') && 'preview' || 'production' }}
-        run: node packages/platform/cli/bin/cw.mjs command prepare --text "$CW_COMMAND_TEXT"
+        run: node .creator-workspace/packages/platform/cli/bin/cw.mjs command prepare --text "$CW_COMMAND_TEXT"
 
       - name: Execute through the platform CLI
         id: execute
-        working-directory: .platform
         env:
           CW_COMMAND_TEXT: ${{ steps.target.outputs.command_text }}
           CW_RESULT_FILE: ${{ runner.temp }}/cw-command-result.json
@@ -129,14 +128,13 @@ jobs:
           APP_BASE_URL: ${{ vars.APP_BASE_URL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: node packages/platform/cli/bin/cw.mjs command execute --text "$CW_COMMAND_TEXT"
+        run: node .creator-workspace/packages/platform/cli/bin/cw.mjs command execute --text "$CW_COMMAND_TEXT"
 
       - name: Verify diagnostics
         id: verify-diagnostics
         if: always() && steps.prepare.outcome == 'success'
         continue-on-error: true
-        working-directory: .platform
-        run: node .github/scripts/verify-diagnostics.mjs --directory .output
+        run: node .creator-workspace/.github/scripts/verify-diagnostics.mjs --directory .output
 
       - name: Upload diagnostics
         id: upload-diagnostics
@@ -145,14 +143,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cw-output-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .platform/.output/
+          path: .output/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
 
       - name: Calculate command result
         if: always()
-        working-directory: .platform
         env:
           COMMAND_TEXT: ${{ steps.target.outputs.command_text }}
           SHA: ${{ steps.target.outputs.sha }}
@@ -163,7 +160,7 @@ jobs:
           DIAGNOSTICS_OUTCOME: ${{ steps.verify-diagnostics.outcome }}
           UPLOAD_OUTCOME: ${{ steps.upload-diagnostics.outcome }}
           WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: node .github/scripts/report-command.mjs
+        run: node .creator-workspace/.github/scripts/report-command.mjs
 
       - name: Publish result to workflow summary and PR
         if: always()
@@ -181,12 +178,12 @@ jobs:
               return;
             }
             const heading = "cw command " + (report.success ? "succeeded" : "failed");
-            await core.summary.addHeading(heading).addCodeBlock(report.lines.join("\n")).write();
+            await core.summary.addHeading(heading).addCodeBlock(report.lines.join("\\n")).write();
             if (process.env.IS_PR === "true") {
               await github.rest.issues.createComment({
                 owner: context.repo.owner, repo: context.repo.repo,
                 issue_number: context.issue.number,
-                body: ["### " + heading, "", ...report.lines.map(line => "- " + line)].join("\n")
+                body: ["### " + heading, "", ...report.lines.map(line => "- " + line)].join("\\n")
               });
             }
             if (!report.success) core.setFailed("The platform CLI command did not complete successfully.");

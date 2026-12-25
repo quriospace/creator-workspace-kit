@@ -1,28 +1,29 @@
 # Agent instructions
 
-This is an independent application repository consuming Creator Workspace. Read [architecture](docs/ARCHITECTURE.md), [platform integration](docs/PLATFORM_INTEGRATION.md), and this app's `package.json` before changing code.
+This is a standalone workspace that registers a pinned Creator Workspace checkout. Read [architecture](docs/ARCHITECTURE.md), [platform integration](docs/PLATFORM_INTEGRATION.md), and the root and app `package.json` files before changing code.
 
 ## Ownership boundaries
 
-- This repository owns product behavior, application routes/UI, Worker/browser entry points, application dependencies, build scripts, tests, live-test assertions, Wrangler configuration and application migrations.
-- Creator Workspace owns the `cw` CLI, application discovery, contracts, generic build/test/deploy/migration execution, orchestration, providers, runtime and reusable capabilities.
-- GitHub workflow files here are adapters: select a revision/environment, assemble the temporary platform workspace, install dependencies and invoke `cw`.
-- Never copy platform packages into this repository, fork generic operation logic, or implement provider mechanics in application code.
-- Declare real capability/provider dependencies by package name and semver. Never import another package's `src/` files by relative path.
+- This repository owns its workspace manifest and apps under `packages/apps`.
+- Creator Workspace owns the `cw` CLI, registry, contracts, generic operations, orchestration, providers, runtime and reusable capabilities.
+- Root `creatorWorkspace.workspaces` registers `.creator-workspace` for discovery. Root npm `workspaces` installs only this repository's apps.
+- The GitHub workflow selects the exact revision/environment, checks out Creator Workspace into `.creator-workspace`, installs each workspace separately and invokes the CLI without changing the standalone root working directory.
+- Never copy app source into Creator Workspace, merge dependency trees, vendor platform packages or fork generic operation logic.
+- Apps declare the provider/capability packages they consume. Workspace registration alone does not expose packages to an app.
 
 ## Change workflow
 
-1. Identify whether the change belongs to the application, platform or GitHub adapter.
-2. Keep product-specific behavior and lifecycle declarations in this repository.
-3. Update application tests and the manifest when lifecycle declarations change.
+1. Identify whether the change belongs to the app, platform or GitHub adapter.
+2. Keep product-specific behavior and lifecycle declarations in the app package.
+3. Update application tests and `creatorWorkspaceApp` when lifecycle declarations change.
 4. Run `npm test` and `npm run build` for application changes.
 5. Update the authoritative documentation.
-6. Never claim a Preview or Production deployment is verified unless live verification actually ran against that environment.
+6. Never claim a Preview or Production deployment is verified unless live verification actually ran.
 
 ## Safety
 
 - Never commit credentials, environment files, generated artifacts or platform checkout contents.
 - Keep Development and Production resources and secrets separate.
 - Production is selected only by manual workflow dispatch from `main`.
-- Database migrations, if added, must be explicit plan/apply operations; never run them on build, deploy or Worker startup.
-- Change the pinned platform revision only after reviewing compatibility and the platform change being adopted.
+- Database migrations, if added, must be explicit plan/apply operations.
+- Change the pinned platform revision only after reviewing compatibility.

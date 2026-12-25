@@ -1,5 +1,8 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 function option(name) {
   const index = process.argv.indexOf("--" + name);
   return index < 0 ? undefined : process.argv[index + 1];
@@ -11,20 +14,34 @@ if (!id || !/^[a-z][a-z0-9-]{1,48}$/.test(id)) {
 }
 if (!name?.trim()) throw new Error("Provide --name with a non-empty application name.");
 
-const manifest = JSON.parse(await readFile("package.json", "utf8"));
+const starterRoot = path.join(root, "packages/apps/starter-app");
+const appRoot = path.join(root, "packages/apps", id);
+const manifestPath = path.join(starterRoot, "package.json");
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 manifest.name = "@creator-workspace/app-" + id;
-manifest.creatorWorkspace.id = id;
-await writeFile("package.json", JSON.stringify(manifest, null, 2) + "\n");
+manifest.creatorWorkspaceApp.id = id;
+await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
-const platform = JSON.parse(await readFile(".creator-platform.json", "utf8"));
-platform.appId = id;
-await writeFile(".creator-platform.json", JSON.stringify(platform, null, 2) + "\n");
+const pinPath = path.join(root, ".creator-platform.json");
+const pin = JSON.parse(await readFile(pinPath, "utf8"));
+pin.appId = id;
+await writeFile(pinPath, JSON.stringify(pin, null, 2) + "\n");
 
 for (const [file, suffix] of [["wrangler.preview.jsonc", "-preview"], ["wrangler.jsonc", ""]]) {
-  const config = JSON.parse(await readFile(file, "utf8"));
+  const configPath = path.join(starterRoot, file);
+  const config = JSON.parse(await readFile(configPath, "utf8"));
   config.name = id + suffix;
-  await writeFile(file, JSON.stringify(config, null, 2) + "\n");
+  config.vars = { ...config.vars, APP_ID: id };
+  await writeFile(configPath, JSON.stringify(config, null, 2) + "\n");
 }
-const html = await readFile("site/index.html", "utf8");
-await writeFile("site/index.html", html.replaceAll("Starter App", name.trim()));
+const htmlPath = path.join(starterRoot, "site/index.html");
+const html = await readFile(htmlPath, "utf8");
+await writeFile(htmlPath, html.replaceAll("Starter App", name.trim()));
+
+if (id !== "starter-app") {
+  try { await access(appRoot); throw new Error("Application directory already exists: " + appRoot); }
+  catch (error) { if (error?.code !== "ENOENT") throw error; }
+  await mkdir(path.dirname(appRoot), { recursive: true });
+  await rename(starterRoot, appRoot);
+}
 console.log("Initialized " + name.trim() + " (" + id + "). Review the generated changes.");

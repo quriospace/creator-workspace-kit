@@ -1,7 +1,6 @@
 node_modules/
 dist/
 .output/
-.platform/
 .creator-workspace/
 .env
 .env.*

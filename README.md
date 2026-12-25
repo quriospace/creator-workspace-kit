@@ -1,32 +1,35 @@
 # Creator Workspace Kit
 
-A GitHub template for independent applications deployed through [Creator Workspace](https://github.com/quriospace/creator-workspace).
+A template for standalone workspaces that host applications and register [Creator Workspace](https://github.com/quriospace/creator-workspace) as an additional workspace.
 
-This repository contains application code and integration configuration only. The platform CLI, registry, operations, providers, capabilities and orchestration remain owned by Creator Workspace.
+Apps live under `packages/apps/<app-id>`, matching Creator Workspace's layout. The standalone root registers the pinned checkout at `.creator-workspace`. The CLI runs from this repository root and discovers applications from both workspaces without copying or staging source.
 
 ## Create an application
 
 1. Create a repository from this template.
-2. Run `npm install`.
-3. Initialize it: `npm run init -- --id <application-id> --name "My Product"`.
-4. Review `.creator-platform.json` and keep its platform commit SHA pinned.
+2. Initialize the app: `npm run init -- --id <application-id> --name "My Product"`.
+3. Read `.creator-platform.json` and check out its exact Creator Workspace `ref` into `.creator-workspace/`.
+4. Install dependencies separately: `npm ci --prefix .creator-workspace`, then `npm install` from this repository root.
 5. Create GitHub Environments named `Development` and `Production`; configure the values in [configuration](docs/CONFIGURATION.md).
 6. Run `npm test` and `npm run build`.
 7. Open a PR and comment `cw test --app <application-id>`.
 8. Deploy Preview with `cw workflow deploy --app <application-id>`.
 9. After review and merge, dispatch the same command from `main` for Production.
 
-The command workflow checks out the exact application revision and pinned platform revision, assembles the platform's expected workspace layout, installs the combined dependency graph and delegates operations to the platform `cw` CLI. Platform implementation is never copied into this repository.
+The command workflow checks out the exact standalone revision and pinned Creator Workspace revision, installs each dependency graph separately, keeps its working directory at the standalone root, and invokes the CLI from `.creator-workspace`.
 
 ## Local development
 
+The pinned checkout is required before installing the app's provider dependency:
+
 ```sh
+npm ci --prefix .creator-workspace
 npm install
 npm test
 npm run build
 ```
 
-Platform operations currently run through GitHub Actions. Creator Workspace packages are still developed in their npm-workspace monorepo and are not independently published. See [platform integration](docs/PLATFORM_INTEGRATION.md).
+Creator Workspace packages are private today. The app explicitly references its provider in the pinned checkout; publication can replace this local source reference when a supported package distribution channel exists. See [platform integration](docs/PLATFORM_INTEGRATION.md).
 
 ## Documentation
 
