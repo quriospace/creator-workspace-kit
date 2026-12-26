@@ -10,10 +10,7 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: read
-  issues: write
-  pull-requests: read
+permissions: {}
 
 jobs:
   command:
@@ -22,6 +19,10 @@ jobs:
           (startsWith(github.event.comment.body, 'cw ') || startsWith(github.event.comment.body, '/cw '))) ||
           (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
           (startsWith(inputs.command, 'cw ') || startsWith(inputs.command, '/cw '))) }}
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
     uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@main
     with:
       command: ${{ github.event.comment.body || inputs.command }}
