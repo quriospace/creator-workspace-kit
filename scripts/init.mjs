@@ -22,6 +22,16 @@ if (!name?.trim()) {
 
 const starterRoot = path.join(root, "packages/apps/starter-app");
 const appRoot = path.join(root, "packages/apps", id);
+
+if (id !== "starter-app") {
+  try {
+    await access(appRoot);
+    throw new Error("Application directory already exists: " + appRoot);
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
+
 const manifestPath = path.join(starterRoot, "package.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 manifest.name = "@creator-workspace/app-" + id;
@@ -46,13 +56,6 @@ const html = await readFile(htmlPath, "utf8");
 await writeFile(htmlPath, html.replaceAll("Starter App", name.trim()));
 
 if (id !== "starter-app") {
-  try {
-    await access(appRoot);
-    throw new Error("Application directory already exists: " + appRoot);
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
-  }
-
   await mkdir(path.dirname(appRoot), { recursive: true });
   await rename(starterRoot, appRoot);
 }

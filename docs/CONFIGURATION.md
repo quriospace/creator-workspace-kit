@@ -2,7 +2,7 @@
 
 Create GitHub Environments named exactly `Development` and `Production`. Add the settings below to both environments. Use separate Workers, URLs, Supabase resources and least-privilege credentials for Preview and Production. Add Production protection/reviewers according to your deployment policy.
 
-PR comments and dispatches from non-main branches use Development. Only manual dispatch from `main` uses Production.
+PR comments use Development. Manual dispatch is accepted only from `main` and uses Production; dispatches from other branches are ignored.
 
 ## GitHub variables
 

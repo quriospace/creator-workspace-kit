@@ -21,8 +21,7 @@ jobs:
           (startsWith(inputs.command, 'cw ') || startsWith(inputs.command, '/cw '))) }}
     permissions:
       contents: read
-      issues: write
-      pull-requests: read
+      pull-requests: write
     uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@main
     with:
       command: ${{ github.event.comment.body || inputs.command }}

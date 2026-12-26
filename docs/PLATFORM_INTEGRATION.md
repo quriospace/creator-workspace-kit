@@ -43,7 +43,7 @@ GitHub loads the reusable workflow and its composite actions directly from Creat
 
 The reusable workflow resolves the exact caller PR head in a minimal-permission job, checks it out with `persist-credentials: false`, and transfers the source as a short-lived artifact. A separate execution job consumes the artifact, traverses `creatorWorkspace.workspaces`, and checks out registered public workspaces. Dependencies are installed independently in each workspace.
 
-The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`. The kit caller grants the reusable workflow only `contents: read`, `pull-requests: read` and `issues: write`; the reusable workflow can only reduce those permissions.
+The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`. The kit caller grants the reusable workflow only `contents: read` and `pull-requests: write`; the reusable workflow can only reduce those permissions.
 
 Manual dispatch is restricted to `main`; PR-comment workflows use the default-branch workflow definition and the shared reusable workflow on `main`.
 
@@ -53,7 +53,7 @@ The caller workflow defaults to `permissions: {}` and grants the reusable workfl
 
 - The resolver job has `contents: read` and `pull-requests: read` for PR metadata lookup and source checkout.
 - The execution job has `permissions: {}`. Its `github.token` context has no repository permissions. CLI preparation, diagnostics and PR-controlled command execution run only in this job.
-- The publisher job has `issues: write` and `pull-requests: read` for PR metadata recheck and issue-comment creation.
+- The publisher job has only `pull-requests: write` for PR metadata recheck and PR conversation comment creation.
 
 The caller checkout uses `persist-credentials: false`; its source is transferred to the execution job without the `.git` directory. The Creator Workspace repository is public, so the workspace graph action clones it anonymously. Dependency installation uses `--ignore-scripts`.
 
