@@ -7,17 +7,15 @@ const workspace = JSON.parse(await readFile(new URL("package.json", root), "utf8
 const app = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const workflow = await readFile(new URL(".github/workflows/cw-command.yml", root), "utf8");
 
-test("root package registers the pinned Creator Workspace source and reusable workflow", () => {
+test("root package registers Creator Workspace main and reusable workflow main", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
   assert.equal(workspace.creatorWorkspace.appId, app.creatorWorkspaceApp.id);
   assert.deepEqual(workspace.workspaces, ["packages/apps/*"]);
   const [source] = workspace.creatorWorkspace.workspaces;
   assert.equal(source.path, "../creator-workspace");
   assert.equal(source.repository, "quriospace/creator-workspace");
-  assert.match(source.ref, /^[0-9a-f]{40}$/i);
-  const workflowRef = workflow.match(/run-cw-command\.yml@([0-9a-f]{40})/);
-  assert.ok(workflowRef, "the command workflow must call a pinned reusable workflow");
-  assert.equal(workflowRef[1], source.ref);
+  assert.equal(source.ref, "main");
+  assert.match(workflow, /run-cw-command\.yml@main/);
 });
 
 test("application identity uses the v2 app contract and matches the root app ID", () => {

@@ -11,7 +11,7 @@ root/
     └── creator-workspace-kit/
 ```
 
-The kit root `package.json` registers Creator Workspace using a relative path, repository name and full commit SHA. The same declaration drives local registry discovery and GitHub Actions checkout. There is no special `.creator-platform.json` file or platform-only workflow mode.
+The kit root `package.json` registers Creator Workspace using a relative path, repository name and `main` branch. The same declaration drives local registry discovery and GitHub Actions checkout. There is no special `.creator-platform.json` file or platform-only workflow mode.
 
 ## Ownership
 
@@ -33,6 +33,6 @@ Each workspace retains its own package manifest, lockfile and `node_modules`. Re
 
 ## Workflow reuse
 
-`.github/workflows/cw-command.yml` contains only the entry triggers and a call to the pinned reusable workflow in Creator Workspace. The reusable workflow owns revision resolution, workspace checkout, dependency installation, CLI preparation/execution, diagnostics, result reporting and PR comments. The platform repository uses the same reusable workflow through its own thin trigger workflow.
+`.github/workflows/cw-command.yml` contains only the entry triggers and a call to the reusable workflow on Creator Workspace `main`. The reusable workflow owns revision resolution, workspace checkout, dependency installation, CLI preparation/execution, diagnostics, result reporting and PR comments. The platform repository uses the same reusable workflow through its own thin trigger workflow.
 
-The workflow reference SHA and the root `creatorWorkspace.workspaces[].ref` must match. GitHub requires the `uses` reference to be static; keep both values synchronized when upgrading the platform pin.
+Both the reusable workflow and runtime workspace dependency follow Creator Workspace `main`. GitHub requires the `uses` reference to be static, so use the literal `@main` reference.

@@ -2,10 +2,10 @@
 
 ## Local setup
 
-Clone Creator Workspace at the full SHA declared in root `package.json` into the sibling `../creator-workspace` directory. Install each workspace independently:
+Keep Creator Workspace checked out on `main` in the sibling `../creator-workspace` directory and fast-forward it before working. Install each workspace independently:
 
 ```sh
-cd ../creator-workspace && npm ci
+cd ../creator-workspace && git switch main && git pull --ff-only origin main && npm ci
 cd ../creator-workspace-kit && npm install
 ```
 
@@ -54,7 +54,7 @@ Dry-run does not upload a Worker or write secrets. Migrations, if added, remain 
 
 ## Troubleshooting
 
-- **Platform workspace checkout fails:** verify the full SHA and repository path in root `package.json`; if the repository is private, configure `CREATOR_WORKSPACE_READ_TOKEN`.
+- **Platform workspace checkout fails:** verify that the workspace path is correct and the Creator Workspace checkout is on `main`.
 - **CLI cannot find an app:** run `npm run cw -- apps list` and check each workspace's `creatorWorkspace.workspaces` registration and app manifest.
 - **Provider package cannot resolve:** verify that the app declares its provider dependency and that the sibling platform checkout matches the root manifest pin.
 - **Live verification fails:** check the app's Development/Production URL variables and confirm the deployed Worker reports the expected app ID and source commit.

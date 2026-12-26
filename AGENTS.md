@@ -6,8 +6,8 @@ This repository is a standalone Creator Workspace application workspace. Read [a
 
 - This repository owns application source under `packages/apps`, its root package manifest, local scripts and environment documentation.
 - Creator Workspace owns the CLI, registry, workspace contracts, generic operations, orchestration, providers, runtime and reusable GitHub command workflow.
-- Root `creatorWorkspace.workspaces` declares each additional workspace path, repository and full commit SHA. The root package manifest is the only source of truth for source pins and the starter app ID.
-- The kit workflow owns only PR-comment/manual-dispatch triggers and calls the pinned Creator Workspace reusable workflow.
+- Root `creatorWorkspace.workspaces` declares each additional workspace path, repository and branch ref. The root package manifest is the only source of truth for source pins and the starter app ID.
+- The kit workflow owns only PR-comment/manual-dispatch triggers and calls the Creator Workspace reusable workflow on `main`.
 - The reusable workflow checks out the caller and all registered workspaces under `root/workspaces`, installs dependencies separately and invokes the CLI from the caller workspace.
 - Never copy platform source, merge lockfiles, share `node_modules`, vendor provider packages or duplicate generic workflow logic.
 - Apps declare the provider/capability packages they consume in their own package manifests.
@@ -26,4 +26,4 @@ This repository is a standalone Creator Workspace application workspace. Read [a
 - Keep Development and Production resources and secrets separate.
 - Production is selected only by manual workflow dispatch from `main`.
 - Database migrations, if added, must be explicit plan/apply operations.
-- Change the platform pin and reusable workflow reference together.
+- Keep the local Creator Workspace checkout and reusable workflow reference on `main`; do not pin platform source to a SHA or release.

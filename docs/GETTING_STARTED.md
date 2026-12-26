@@ -12,15 +12,14 @@ git clone <your-template-repository-url> creator-workspace-kit
 cd creator-workspace-kit
 ```
 
-The root `package.json` contains the Creator Workspace repository and exact commit SHA under `creatorWorkspace.workspaces`. Check out that exact revision (the command reads the SHA from the manifest):
+The root `package.json` registers Creator Workspace on `main`. Keep the sibling checkout on that branch:
 
 ```sh
-PLATFORM_SHA=$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json")).creatorWorkspace.workspaces[0].ref')
-git -C ../creator-workspace fetch origin "$PLATFORM_SHA"
-git -C ../creator-workspace checkout --detach "$PLATFORM_SHA"
+git -C ../creator-workspace switch main
+git -C ../creator-workspace pull --ff-only origin main
 ```
 
-Do not replace the pin with `main`.
+Do not switch to a commit SHA or release tag; the workspace intentionally follows `main`.
 
 ## 2. Install dependencies
 
@@ -47,7 +46,7 @@ The initializer updates the root app ID, application package name, application m
 
 Create GitHub Environments named exactly `Development` and `Production`. Add the values listed in [configuration](CONFIGURATION.md) to both environments, using separate resources and credentials. Configure Production reviewers according to your deployment policy.
 
-If Creator Workspace is private, add repository secret `CREATOR_WORKSPACE_READ_TOKEN` with read access to `quriospace/creator-workspace`. The reusable workflow uses it to check out the pinned workspace.
+Creator Workspace is currently public and is checked out anonymously from `main`.
 
 ## 5. Run local checks
 
@@ -71,4 +70,4 @@ cw workflow deploy --app my-product
 
 PR comments and dispatches from non-main branches use Development. After review and merge, open **Actions → Run cw command → Run workflow** on `main` and dispatch the same command. Only a manual dispatch from `main` uses Production.
 
-The workflow checks out the exact caller revision, checks out each registered workspace at its declared commit, installs each workspace independently, and runs the platform CLI from this repository's root. The CLI discovers applications across the workspace graph.
+The workflow checks out the exact caller revision, checks out each registered workspace at its declared branch, installs each workspace independently, and runs the platform CLI from this repository's root. The CLI discovers applications across the workspace graph.

@@ -31,7 +31,7 @@
       {
         "path": "../creator-workspace",
         "repository": "quriospace/creator-workspace",
-        "ref": "072b4b6cae24304ae2899ea9cd4d7c0b03b96c9"
+        "ref": "main"
       }
     ]
   }

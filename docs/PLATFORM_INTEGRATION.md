@@ -1,8 +1,8 @@
-# Platform integration and versioning
+# Platform integration
 
 ## Workspace registration
 
-The root `package.json` is the single source of truth for workspace registration and remote source pins:
+The root `package.json` is the single source of truth for the workspace graph:
 
 ```json
 {
@@ -13,14 +13,23 @@ The root `package.json` is the single source of truth for workspace registration
       {
         "path": "../creator-workspace",
         "repository": "quriospace/creator-workspace",
-        "ref": "072b4b6cae24304ae2899ea9cd4d7c0b03b96c9"
+        "ref": "main"
       }
     ]
   }
 }
 ```
 
-The `path` is relative to this workspace. The full commit SHA pins the platform CLI, packages and source checkout. This is deliberately independent from the reusable workflow reference, which tracks `main` so workflow and orchestration fixes are picked up without changing the runtime platform version.
+The Creator Workspace dependency always follows the `main` branch. This applies to local workspace setup and GitHub Actions. Do not pin a commit SHA or release version: standalone workspaces should run the current platform CLI, packages and contracts rather than silently staying on an older platform revision.
+
+For local development, keep `../creator-workspace` checked out on `main` and fast-forward it before working:
+
+```sh
+git -C ../creator-workspace switch main
+git -C ../creator-workspace pull --ff-only origin main
+```
+
+The workspace preparation action clones public Creator Workspace from `main` for GitHub runs. Each workspace retains its own lockfile and `node_modules`; dependencies are installed independently with lifecycle scripts disabled.
 
 ## Reusable workflow and composite actions
 
@@ -30,9 +39,9 @@ The kit's `.github/workflows/cw-command.yml` owns only PR-comment and manual-dis
 uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@main
 ```
 
-GitHub loads the reusable workflow and its composite actions directly from Creator Workspace. No separate checkout is performed just to run orchestration scripts.
+GitHub loads the reusable workflow and its composite actions directly from Creator Workspace `main`. No separate checkout is performed just to run orchestration scripts. The runtime workspace checkout under `workspaces/creator-workspace` is still required because it supplies the CLI and platform packages; it follows the same `main` branch.
 
-The reusable workflow resolves the exact caller PR head in a minimal-permission job, checks it out with `persist-credentials: false`, and transfers the source as a short-lived artifact. A separate execution job consumes the artifact, traverses `creatorWorkspace.workspaces`, and checks out registered public workspaces anonymously. The Creator Workspace workspace is required because it supplies the pinned CLI and platform packages. Dependencies are installed independently in each workspace, with lifecycle scripts disabled.
+The reusable workflow resolves the exact caller PR head in a minimal-permission job, checks it out with `persist-credentials: false`, and transfers the source as a short-lived artifact. A separate execution job consumes the artifact, traverses `creatorWorkspace.workspaces`, and checks out registered public workspaces. Dependencies are installed independently in each workspace.
 
 The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`.
 
@@ -46,19 +55,14 @@ The caller workflow defaults to `permissions: {}` and grants the reusable workfl
 - The execution job has `permissions: {}`. Its `github.token` context has no repository permissions. CLI preparation, diagnostics and PR-controlled command execution run only in this job.
 - The publisher job has `issues: write` and `pull-requests: read` for PR metadata recheck and issue-comment creation.
 
-The caller checkout uses `persist-credentials: false`; its source is transferred to the execution job without the `.git` directory. The current platform workspace is public, so the workspace graph action clones it anonymously. Dependency installation uses `--ignore-scripts`.
+The caller checkout uses `persist-credentials: false`; its source is transferred to the execution job without the `.git` directory. The Creator Workspace repository is public, so the workspace graph action clones it anonymously. Dependency installation uses `--ignore-scripts`.
 
 The Development/Production Environment is attached only to the execution job. Deployment credentials are exposed to command execution after the selected Environment's protection rules have been satisfied. PR-controlled code can access those credentials; Environment approval is not a sandbox.
 
-Do not configure `CREATOR_WORKSPACE_READ_TOKEN` while both repositories remain public. When Creator Workspace becomes private, provide a dedicated read-only cross-repository checkout credential to the trusted resolver/source-checkout path. Keep it out of the execution job. If the platform workspace graph also becomes private, use a separate trusted checkout design rather than exposing its credential to PR-controlled execution.
+## Naming conventions
 
-## Upgrade procedure
+Workflow-call inputs and composite-action inputs/outputs use kebab-case consistently. Values mapped into process environments use `UPPER_SNAKE_CASE`; JavaScript implementation variables use camelCase. GitHub output references containing hyphens use bracket notation.
 
-1. Review the desired Creator Workspace commit and its workspace contract.
-2. Update the `ref` under `creatorWorkspace.workspaces` in root `package.json` when adopting a new platform CLI/package revision.
-3. The reusable workflow and its composite actions follow Creator Workspace `main`; no second SHA pin needs to be updated.
-4. Check out that platform revision beside this repository and reinstall each workspace independently.
-5. Run app tests/build and the platform validation commands.
-6. Verify Preview and live tests before merging a platform pin update.
+## Upgrade behavior
 
-The platform runtime source remains pinned to a full commit SHA. The GitHub workflow/action orchestration intentionally follows the protected `main` branch.
+There is no platform upgrade/pinning procedure. Creator Workspace is always consumed from `main` in both local workspace setup and GitHub Actions. Keep the local sibling checkout on `main` and fast-forward it regularly. The workflow and composite actions also follow `main` automatically.
