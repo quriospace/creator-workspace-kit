@@ -43,7 +43,7 @@ GitHub loads the reusable workflow and its composite actions directly from Creat
 
 The reusable workflow resolves the exact caller PR head in a minimal-permission job, checks it out with `persist-credentials: false`, and transfers the source as a short-lived artifact. A separate execution job consumes the artifact, traverses `creatorWorkspace.workspaces`, and checks out registered public workspaces. Dependencies are installed independently in each workspace.
 
-The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`.
+The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`. The kit caller grants the reusable workflow only `contents: read`, `pull-requests: read` and `issues: write`; the reusable workflow can only reduce those permissions.
 
 Manual dispatch is restricted to `main`; PR-comment workflows use the default-branch workflow definition and the shared reusable workflow on `main`.
 
@@ -63,6 +63,3 @@ The Development/Production Environment is attached only to the execution job. De
 
 Workflow-call inputs and composite-action inputs/outputs use kebab-case consistently. Values mapped into process environments use `UPPER_SNAKE_CASE`; JavaScript implementation variables use camelCase. GitHub output references containing hyphens use bracket notation.
 
-## Upgrade behavior
-
-There is no platform upgrade/pinning procedure. Creator Workspace is always consumed from `main` in both local workspace setup and GitHub Actions. Keep the local sibling checkout on `main` and fast-forward it regularly. The workflow and composite actions also follow `main` automatically.

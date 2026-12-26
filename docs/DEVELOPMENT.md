@@ -28,18 +28,7 @@ The root npm workspace installs the app under `packages/apps/*`. The CLI discove
 
 ## GitHub command workflow
 
-The kit's workflow is a thin caller of Creator Workspace's reusable command workflow. PR comments and manual dispatches accept:
-
-```text
-cw apps list
-cw test --app my-product
-cw build --app my-product
-cw workflow deploy --app my-product
-```
-
-PR comments run against the exact PR head revision and use Development. Dispatch from a non-main branch uses Development. Only manual dispatch from `main` selects Production.
-
-The reusable workflow checks out the caller and all remote workspaces beneath `root/workspaces`, installs dependencies separately in each, and runs the platform CLI from the caller workspace. It uploads command diagnostics once and posts the structured result to the PR conversation.
+The kit's workflow is a thin caller of Creator Workspace's reusable command workflow. PR comments run the exact PR head in Development. Manual dispatch is accepted only from `main` and uses Production; dispatch from another branch is ignored. The reusable workflow checks out the caller and registered workspaces, then runs the CLI from the caller workspace. See [Platform integration](PLATFORM_INTEGRATION.md) for the authoritative workflow and credential model.
 
 ## Deployment lifecycle
 
@@ -56,5 +45,5 @@ Dry-run does not upload a Worker or write secrets. Migrations, if added, remain 
 
 - **Platform workspace checkout fails:** verify that the workspace path is correct and the Creator Workspace checkout is on `main`.
 - **CLI cannot find an app:** run `npm run cw -- apps list` and check each workspace's `creatorWorkspace.workspaces` registration and app manifest.
-- **Provider package cannot resolve:** verify that the app declares its provider dependency and that the sibling platform checkout matches the root manifest pin.
+- **Provider package cannot resolve:** verify that the app declares its provider dependency and that the sibling Creator Workspace checkout is current on `main`.
 - **Live verification fails:** check the app's Development/Production URL variables and confirm the deployed Worker reports the expected app ID and source commit.

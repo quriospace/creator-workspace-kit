@@ -31,8 +31,6 @@ The CLI is invoked from the workspace that owns the selected application. It dis
 
 Each workspace retains its own package manifest, lockfile and `node_modules`. Registration does not copy source, merge dependencies or make another workspace's packages automatically available. Apps declare the providers and capabilities they consume in their own package manifest.
 
-## Workflow reuse
+## GitHub Actions ownership
 
-`.github/workflows/cw-command.yml` contains only the entry triggers and a call to the reusable workflow on Creator Workspace `main`. The reusable workflow owns revision resolution, workspace checkout, dependency installation, CLI preparation/execution, diagnostics, result reporting and PR comments. The platform repository uses the same reusable workflow through its own thin trigger workflow.
-
-Both the reusable workflow and runtime workspace dependency follow Creator Workspace `main`. GitHub requires the `uses` reference to be static, so use the literal `@main` reference.
+This repository owns only its PR-comment and manual-dispatch trigger. Creator Workspace owns the reusable workflow, composite actions and execution implementation. Both the workflow reference and runtime CLI workspace follow Creator Workspace `main`. For the exact trigger rules, job permissions, artifacts and credential boundaries, see [Platform integration](PLATFORM_INTEGRATION.md).

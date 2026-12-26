@@ -42,11 +42,11 @@ npm run format:check
 
 The kit workflow is a thin trigger adapter. It calls the reusable workflow in Creator Workspace `main`. GitHub loads the reusable workflow and composite orchestration actions directly, without a separate checkout for workflow scripts. The runner checks out the caller and all registered workspaces beneath `root/workspaces`; the Creator Workspace `main` checkout supplies the current CLI and platform packages. Dependencies are installed independently in each workspace, and the command runs from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
 
-All operational guidance is in this repository:
+Start with the [documentation index](docs/README.md) for the authoritative guide by topic. Detailed operational guidance is organized here:
 
 - [Getting started](docs/GETTING_STARTED.md)
 - [Architecture and ownership](docs/ARCHITECTURE.md)
-- [Platform integration and version pinning](docs/PLATFORM_INTEGRATION.md)
+- [Platform integration and workflow security](docs/PLATFORM_INTEGRATION.md)
 - [Configuration and secrets](docs/CONFIGURATION.md)
 - [Development, testing and deployment](docs/DEVELOPMENT.md)
 - [Agent instructions](AGENTS.md)

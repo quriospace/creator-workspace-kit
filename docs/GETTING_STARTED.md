@@ -12,14 +12,7 @@ git clone <your-template-repository-url> creator-workspace-kit
 cd creator-workspace-kit
 ```
 
-The root `package.json` registers Creator Workspace on `main`. Keep the sibling checkout on that branch:
-
-```sh
-git -C ../creator-workspace switch main
-git -C ../creator-workspace pull --ff-only origin main
-```
-
-Do not switch to a commit SHA or release tag; the workspace intentionally follows `main`.
+The root `package.json` registers Creator Workspace on `main`. Keep the sibling checkout on that branch and fast-forward it before working. See [Development](DEVELOPMENT.md) for the update commands.
 
 ## 2. Install dependencies
 
@@ -68,6 +61,6 @@ Open a pull request and add a comment:
 cw workflow deploy --app my-product
 ```
 
-PR comments and dispatches from non-main branches use Development. After review and merge, open **Actions → Run cw command → Run workflow** on `main` and dispatch the same command. Only a manual dispatch from `main` uses Production.
+PR comments use Development. After review and merge, open **Actions → Run cw command → Run workflow** on `main` and dispatch the same command for Production. Manual dispatch is restricted to `main`; dispatching from another branch does not run the command.
 
-The workflow checks out the exact caller revision, checks out each registered workspace at its declared branch, installs each workspace independently, and runs the platform CLI from this repository's root. The CLI discovers applications across the workspace graph.
+The workflow checks out the exact caller revision and each registered workspace, installs dependencies independently, and runs the platform CLI from this repository's root. See [Platform integration](PLATFORM_INTEGRATION.md) for checkout and security details.

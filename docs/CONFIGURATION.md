@@ -31,9 +31,8 @@ PR comments and dispatches from non-main branches use Development. Only manual d
 | `IDENTITY_COOKIE_SECRET` | Identity cookie signing secret (at least 32 random characters) |
 | `TURNSTILE_SECRET_KEY` | Turnstile server-side secret |
 | `TURNSTILE_SESSION_SECRET` | Separate Turnstile session secret (at least 32 random characters) |
-| `CREATOR_WORKSPACE_READ_TOKEN` | Read-only token for the private Creator Workspace repository, if required |
 
-The reusable workflow exposes deployment/database secrets only to the command execution step. Workspace installation and command preparation do not receive those secrets.
+Creator Workspace is public, so the workflow checks it out anonymously from `main`; no platform checkout token is required. The reusable workflow exposes deployment/database secrets only to the command execution step. Workspace installation and command preparation do not receive those secrets.
 
 ## Local environment file
 
