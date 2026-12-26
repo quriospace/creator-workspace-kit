@@ -13,7 +13,7 @@ root/
     └── creator-workspace-kit/
 ```
 
-The kit owns application source and its root `package.json`. Creator Workspace owns the CLI, registry, contracts, operation implementations, providers and reusable GitHub Actions workflow. Both are ordinary workspaces. The kit registers Creator Workspace by relative path and a full commit SHA in `creatorWorkspace.workspaces`; no separate platform pin file is used.
+The kit owns application source and its root `package.json`. Creator Workspace owns the CLI, registry, contracts, operation implementations, providers, reusable GitHub Actions workflow and composite orchestration actions. Both are ordinary workspaces. The kit registers Creator Workspace by relative path and a full commit SHA in `creatorWorkspace.workspaces`; no separate platform pin file is used.
 
 ## Create your application
 
@@ -40,7 +40,7 @@ npm run format:check
 
 ## How execution works
 
-The kit workflow is a thin trigger adapter. It calls the reusable workflow in the pinned Creator Workspace revision. That reusable workflow checks out the caller and all registered workspaces beneath `root/workspaces`, installs dependencies independently in each workspace, and runs the same CLI workflow from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
+The kit workflow is a thin trigger adapter. It calls the reusable workflow in the pinned Creator Workspace revision. GitHub loads the reusable workflow and composite orchestration actions directly, without a separate checkout for workflow scripts. The runner checks out the caller and all registered workspaces beneath `root/workspaces`; the Creator Workspace checkout supplies the CLI and platform packages. Dependencies are installed independently in each workspace, and the command runs from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
 
 All operational guidance is in this repository:
 

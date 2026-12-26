@@ -13,26 +13,42 @@ The root `package.json` is the single source of truth for workspace registration
       {
         "path": "../creator-workspace",
         "repository": "quriospace/creator-workspace",
-        "ref": "716bf17459afcc63ab6b70f07af12857ad4f943e"
+        "ref": "072b4b6cae24304ae2899ea9cd4d7c0b03b96c9"
       }
     ]
   }
 }
 ```
 
-The `path` is relative to this workspace. The same relative path works when repositories are cloned under `root/workspaces` and when the CLI discovers the graph locally. The full commit SHA is used for both source checkout and the reusable workflow reference.
+The `path` is relative to this workspace. The full commit SHA pins the platform CLI, packages and source checkout. The reusable workflow is independently pinned to the same Creator Workspace commit in `.github/workflows/cw-command.yml`.
 
-## Reusable workflow
+## Reusable workflow and composite actions
 
 The kit's `.github/workflows/cw-command.yml` owns only PR-comment and manual-dispatch triggers. It calls:
 
 ```yaml
-uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@716bf17459afcc63ab6b70f07af12857ad4f943e
+uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@072b4b6cae24304ae2899ea9cd4d7c0b03b96c9
 ```
 
-The reusable workflow checks out its own pinned Creator Workspace revision for the shared helper scripts, then checks out the exact caller revision and traverses `creatorWorkspace.workspaces`. Every remote workspace is checked out at its declared full SHA under the common `root/workspaces` directory. Dependencies are installed independently in each workspace. CLI execution and diagnostics run from the caller workspace, using the CLI and helper scripts from the registered Creator Workspace checkout. Workflow JavaScript lives in versioned `.github/scripts/` modules; changing those scripts does not require copying logic into or editing the workflow YAML.
+Creator Workspace owns the reusable workflow and its composite actions. GitHub loads those definitions directly; the workflow does not perform a second checkout of Creator Workspace just to run orchestration scripts.
 
-If Creator Workspace is private, configure repository secret `CREATOR_WORKSPACE_READ_TOKEN` with read access to it.
+The runner checks out this caller at the exact resolved PR head SHA, then traverses `creatorWorkspace.workspaces` and checks out every registered workspace beneath `root/workspaces`. The Creator Workspace checkout is required because it supplies the pinned CLI and platform packages. Dependencies are installed independently in each workspace, with lifecycle scripts disabled. CLI preparation, diagnostics verification and command execution run from the caller workspace.
+
+The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`.
+
+## Credential boundaries
+
+The workflow gives the caller's `GITHUB_TOKEN` only `contents: read`, `pull-requests: read` and `issues: write` permissions.
+
+- The resolver action receives `GITHUB_TOKEN` only for PR metadata lookup.
+- The publisher action receives `GITHUB_TOKEN` only for PR metadata recheck and comment creation.
+- Checkout uses the token internally with `persist-credentials: false`.
+- The current platform workspace is public, so the workspace graph action clones it anonymously and receives no token.
+- Dependency installation uses `--ignore-scripts`.
+- CLI preparation, diagnostics and PR-controlled command execution receive neither `GITHUB_TOKEN` nor a GitHub App installation token.
+- Deployment credentials are exposed only to the command execution step, after the selected GitHub Environment's protection rules have been satisfied.
+
+Do not configure `CREATOR_WORKSPACE_READ_TOKEN` while both repositories remain public. When Creator Workspace becomes private, provide a dedicated read-only cross-repository checkout credential to the trusted workspace-checkout action (preferably a short-lived GitHub App installation token). Do not pass that credential to CLI or PR-controlled execution.
 
 ## Upgrade procedure
 
@@ -43,6 +59,4 @@ If Creator Workspace is private, configure repository secret `CREATOR_WORKSPACE_
 5. Run app tests/build and the platform validation commands.
 6. Verify Preview deployment and live tests before merging the pin update.
 
-Do not use a moving branch name for either reference. The workflow reference and package manifest pin must remain identical.
-
-Creator Workspace packages are private today. The app declares its provider as a normal semver dependency. The root `overrides` map resolves both the provider and its private platform-contracts dependency from the pinned sibling checkout. The app manifest therefore contains no cross-repository `file:` paths. When the platform publishes packages through a supported registry and release policy, the root overrides can be removed.
+Do not use a moving branch name for the reusable workflow or platform workspace source. Keep both full SHA references identical.
