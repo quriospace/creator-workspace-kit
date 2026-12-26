@@ -49,7 +49,7 @@ Manual dispatch is restricted to `main`; PR-comment workflows use the default-br
 
 ## Credential boundaries
 
-The caller workflow defaults to `permissions: {}` and grants the reusable workflow call only `contents: read`, `pull-requests: read` and `issues: write`. The reusable workflow then scopes permissions by job:
+The caller workflow defaults to `permissions: {}` and grants the reusable workflow call only `contents: read` and `pull-requests: write`. The reusable workflow then scopes permissions by job:
 
 - The resolver job has `contents: read` and `pull-requests: read` for PR metadata lookup and source checkout.
 - The execution job has `permissions: {}`. Its `github.token` context has no repository permissions. CLI preparation, diagnostics and PR-controlled command execution run only in this job.
