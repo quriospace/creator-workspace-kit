@@ -1,0 +1,38 @@
+{
+  "name": "@creator-workspace/standalone-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": ["packages/apps/*"],
+  "scripts": {
+    "init": "node scripts/init.mjs",
+    "cw": "node ../creator-workspace/packages/platform/cli/bin/cw.mjs",
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  },
+  "overrides": {
+    "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts",
+    "@creator-workspace/provider-cloudflare-deployment": "file:../creator-workspace/packages/providers/cloudflare-deployment"
+  },
+  "creatorWorkspace": {
+    "contractVersion": 1,
+    "appId": "starter-app",
+    "workspaces": [
+      {
+        "path": "../creator-workspace",
+        "repository": "quriospace/creator-workspace",
+        "ref": "main"
+      }
+    ]
+  }
+}
