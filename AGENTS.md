@@ -1,29 +1,32 @@
 # Agent instructions
 
-This repository is a standalone Creator Workspace application workspace. Start with [the documentation index](docs/README.md), then read the topic-specific guide before changing the workspace or deployment model.
+This repository is an independently operated Creator Workspace consumer workspace. Start with [the documentation index](docs/README.md), then read the topic-specific guide before changing the workspace or deployment model.
 
 ## Ownership
 
-- This repository owns application source under `packages/apps`, its root package manifest, local scripts and environment documentation.
-- Creator Workspace owns the CLI, registry, workspace contracts, generic operations, orchestration, providers, runtime and reusable GitHub command workflow.
-- Root `creatorWorkspace.workspaces` declares each additional workspace path, repository and branch ref. Creator Workspace specifically follows `main`; other registered workspaces may use a branch or full commit SHA. The root package manifest is the source of truth for workspace registration and the starter app ID.
+- This repository owns its application source, root package manifest, local scripts, infrastructure configuration and deployment credentials.
+- Creator Workspace owns the shared CLI, registry, workspace contracts, generic operations, orchestration, providers, runtime and reusable GitHub command workflow.
+- Root `creatorWorkspace.workspaces` declares the workspace graph. Creator Workspace follows `main`; the root package manifest is the source of truth for registration and the local starter app ID.
+- The CLI discovers apps across the entire registered workspace graph. Do not assume an app must be copied here: apps maintained by Creator Workspace can be built, tested and deployed from this consumer workspace.
+- Application source ownership and deployment ownership are separate. The selected app retains its manifest, dependencies and lifecycle; this repository supplies Cloudflare/Supabase resources, domains, GitHub Environments and credentials.
 - The kit workflow owns PR-comment/manual-dispatch triggers and a thin result-publishing adapter. It calls Creator Workspace's reusable execution workflow and shared report-publishing action on `main`.
-- The reusable workflow checks out the caller and all registered workspaces under `root/workspaces`, installs dependencies separately and invokes the CLI from the caller workspace.
+- The reusable workflow checks out the caller and registered workspaces under `root/workspaces`, installs dependencies separately and invokes the CLI from the caller workspace.
 - Never copy platform source, merge lockfiles, share `node_modules`, vendor provider packages or duplicate generic execution/report logic.
-- Apps declare the provider/capability packages they consume in their own package manifests.
 
 ## Development
 
-1. Keep product-specific behavior and lifecycle declarations in the app package.
-2. Update application tests and `creatorWorkspaceApp` when lifecycle declarations change.
-3. Run `npm test`, `npm run build` and `npm run format:check`.
-4. Update this repository's documentation so a developer does not need to read Creator Workspace to use the template.
-5. Never claim a Preview or Production deployment is verified unless live verification actually ran.
+1. Keep product-specific behavior and lifecycle declarations in the owning app package.
+2. Use `npm run cw -- apps list` to discover applications across the workspace graph.
+3. Configure this workspace's own infrastructure and credentials before deploying any selected app.
+4. Deploy Identity Hub before applications that depend on its shared session; configure origins, cookie domain and Service Binding for your own domains/account.
+5. Update application tests and documentation when consumer behavior changes.
+6. Run `npm test`, `npm run build` and `npm run format:check`.
+7. Never claim a Preview or Production deployment is verified unless live verification actually ran.
 
 ## Safety
 
 - Never commit credentials, real environment files, generated artifacts or checked-out workspace contents.
 - Keep Development and Production resources and secrets separate.
 - Production is selected only by manual workflow dispatch from `main`.
-- Database migrations, if added, must be explicit plan/apply operations.
+- Database migrations must remain explicit plan/apply operations.
 - Keep the local Creator Workspace checkout and reusable workflow reference on `main`; do not pin platform source to a SHA or release.
