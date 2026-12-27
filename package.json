@@ -20,8 +20,6 @@
     "app:test:live": "npm run cw -- test:live",
     "app:deploy:dry-run": "npm run cw -- workflow deploy --dry-run",
     "app:deploy": "npm run cw -- workflow deploy",
-    "identity:deploy:dry-run": "npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview",
-    "identity:deploy": "npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview",
     "demo:resolve": "npm run apps:resolve -- --app demo",
     "demo:validate": "npm run cw -- validate packages --package @creator-workspace/app-demo --env-file .env.preview",
     "demo:build": "npm run app:build -- --app demo --env-file .env.preview",
@@ -29,8 +27,10 @@
     "demo:test:live": "npm run app:test:live -- --app demo --profile preview --env-file .env.preview",
     "demo:deploy:dry-run": "npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview",
     "demo:deploy": "npm run app:deploy -- --app demo --profile preview --env-file .env.preview",
-    "test": "npm test --workspaces --if-present",
+    "identity:deploy:dry-run": "npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview",
+    "identity:deploy": "npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview",
     "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
     "validate:workspace": "node scripts/validate.mjs"
   },
   "overrides": {
