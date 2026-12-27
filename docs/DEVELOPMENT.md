@@ -31,13 +31,12 @@ npm run demo:deploy
 ~~~sh
 npm run apps:list
 npm run apps:resolve -- --app identity-hub
-npm run app:validate -- --app demo
-npm run app:validate -- --app identity-hub
+npm run app:validate -- --package @creator-workspace/app-demo
 ~~~
 
 - `apps:list` discovers apps across the registered workspace graph and reports their source workspace.
 - `apps:resolve` resolves an app by ID or path.
-- `app:validate` resolves the selected app, identifies its owning workspace and package, then runs `cw validate packages --package <package-name>` from that workspace. This executes the package's declared validation groups; it is distinct from `apps:resolve`.
+- `app:validate` forwards to the native `cw validate packages` command. Select a package with `--package <package-name>`; for example, `@creator-workspace/app-demo`. Validation is scoped to the current workspace and runs the package's declared validation groups. Registered workspaces make apps discoverable but do not join their package-validation graphs.
 
 ## Build and test
 
@@ -95,7 +94,7 @@ This repository uses the same `.github/workflows/run-command.yml` as Creator Wor
 ## Troubleshooting
 
 - **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
-- **App contract fails:** run `npm run app:validate -- --app <id>`; inspect the package validation result and the app's `creatorWorkspaceApp` declaration.
+- **App contract fails:** run `npm run app:validate -- --package <package-name>`; inspect the package validation result and the app's `creatorWorkspaceApp` declaration.
 - **Provider package cannot resolve:** verify that the selected app declares its dependencies and the registered workspace dependencies were installed.
 - **Deployment targets the wrong account:** check which caller GitHub Environment or local env file supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the selected app's deployed URL and that its health endpoint reports the expected app ID and source commit.

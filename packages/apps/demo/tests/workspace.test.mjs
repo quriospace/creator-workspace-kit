@@ -10,7 +10,6 @@ const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
 const appIgnore = await readFile(new URL("packages/apps/demo/.gitignore", root), "utf8");
-const appValidator = await readFile(new URL("scripts/validate-app.mjs", root), "utf8");
 
 test("workspace registers Creator Workspace and exposes consumer app commands", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
@@ -49,14 +48,12 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.doesNotMatch(workflow, /permissions:\s*write-all/);
   assert.equal(workspace.devDependencies?.prettier, undefined);
   assert.equal(workspace.scripts["format:check"], undefined);
-  assert.notEqual(workspace.scripts["app:validate"], workspace.scripts["apps:resolve"]);
+  assert.equal(workspace.scripts["app:validate"], "npm run cw -- validate packages");
   assert.match(workspace.scripts["identity:deploy"], /--app identity-hub/);
   assert.match(workspace.scripts["identity:deploy:dry-run"], /--app identity-hub/);
-  assert.match(workspace.scripts["demo:validate"], /\.env\.preview/);
+  assert.equal(workspace.scripts["demo:validate"], "npm run app:validate -- --package @creator-workspace/app-demo --env-file .env.preview");
   assert.match(appIgnore, /^\.creator-workspace\/$/m);
   assert.match(appIgnore, /^dist\/$/m);
-  assert.match(appValidator, /validate.*packages/);
-  assert.match(appValidator, /--package/);
 });
 
 test("workspace configuration supports cross-workspace identity and deployment", () => {
