@@ -2,6 +2,16 @@
 
 Run commands from this repository root. These scripts are the consumer-facing interface for operating any app discovered in this workspace or a registered workspace. Pass options after `--`.
 
+## Full validation
+
+Run the complete non-deployment integrity sequence locally:
+
+~~~sh
+npm run validate:full
+~~~
+
+The same command can be posted as one PR comment. Its dedicated workflow checks out the exact PR head, prepares the registered Creator Workspace checkout, installs dependencies, runs this script sequentially and publishes one consolidated result. It includes workspace tests/build, app discovery, demo resolution/package validation/tests/build, and resolution of the registered Identity Hub and Idea Garden apps. It does not deploy apps or run live tests against deployed infrastructure.
+
 ## Demo app shortcuts
 
 The disposable demo has shortcuts with its app ID, Preview profile and `.env.preview` already supplied. Copy `.env.sample` to `.env.preview` and configure it first.
@@ -31,12 +41,12 @@ npm run demo:deploy
 ~~~sh
 npm run apps:list
 npm run apps:resolve -- --app identity-hub
-npm run app:validate -- --package @creator-workspace/app-demo
+npm run apps:resolve -- --app idea-garden
 ~~~
 
 - `apps:list` discovers apps across the registered workspace graph and reports their source workspace.
 - `apps:resolve` resolves an app by ID or path.
-- `app:validate` forwards to the native `cw validate packages` command. Select a package with `--package <package-name>`; for example, `@creator-workspace/app-demo`. Validation is scoped to the current workspace and runs the package's declared validation groups. Registered workspaces make apps discoverable but do not join their package-validation graphs.
+- Package validation is available through `npm run demo:validate`; it is scoped to the consumer-owned demo package. Registered workspaces make apps discoverable but do not join their package-validation graphs.
 
 ## Build and test
 
@@ -89,12 +99,12 @@ Add the app under `packages/apps/<app-id>`, give it a unique ID, and declare the
 
 ## GitHub command workflow
 
-This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows. PR comments use Development; manual dispatch is restricted to `main` and uses Production. The reusable workflow runs in the caller's context, so the selected Environment and deployment credentials belong to this repository.
+This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows. The exact `npm run validate:full` command uses a dedicated route that prepares registered workspaces before invoking the declared npm script. PR comments use Development; manual dispatch is restricted to `main` and uses Production. The full validation route does not expose deployment credentials.
 
 ## Troubleshooting
 
 - **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
-- **App contract fails:** run `npm run app:validate -- --package <package-name>`; inspect the package validation result and the app's `creatorWorkspaceApp` declaration.
+- **App contract fails:** run `npm run demo:validate`; inspect the package validation result and the app's `creatorWorkspaceApp` declaration.
 - **Provider package cannot resolve:** verify that the selected app declares its dependencies and the registered workspace dependencies were installed.
 - **Deployment targets the wrong account:** check which caller GitHub Environment or local env file supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the selected app's deployed URL and that its health endpoint reports the expected app ID and source commit.

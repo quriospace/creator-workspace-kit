@@ -6,10 +6,12 @@ const root = new URL("../../../../", import.meta.url);
 const workspace = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
 const app = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const workflow = await readFile(new URL(".github/workflows/run-command.yml", root), "utf8");
+const validation = await readFile(new URL("scripts/validate-full.mjs", root), "utf8");
 const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
 const appIgnore = await readFile(new URL("packages/apps/demo/.gitignore", root), "utf8");
+const lock = JSON.parse(await readFile(new URL("package-lock.json", root), "utf8"));
 
 test("workspace registers Creator Workspace and exposes consumer app commands", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
@@ -20,26 +22,28 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(source.path, "../creator-workspace");
   assert.equal(source.repository, "quriospace/creator-workspace");
   assert.equal(source.ref, "main");
-  assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../creator-workspace/packages/platform/foundation");
-  assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../creator-workspace/packages/platform/contracts");
-  assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
+  assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../../../../creator-workspace/packages/platform/foundation");
+  assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../../../../creator-workspace/packages/platform/contracts");
+  assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../../../../creator-workspace/packages/providers/cloudflare-deployment");
+  assert.equal(lock.packages["node_modules/@creator-workspace/provider-cloudflare-deployment"].resolved, "../creator-workspace/packages/providers/cloudflare-deployment");
 
-  for (const name of ["apps:list", "apps:resolve", "app:validate", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run"]) {
+  for (const name of ["apps:list", "apps:resolve", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run", "validate:full"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
   }
   for (const name of ["demo:resolve", "demo:validate", "demo:build", "demo:test", "demo:test:live", "demo:deploy", "demo:deploy:dry-run"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
-    if (name !== "demo:resolve" && name !== "demo:validate") {
-      assert.match(workspace.scripts[name], /\.env\.preview/, name);
-    }
+    if (name !== "demo:resolve" && name !== "demo:validate") assert.match(workspace.scripts[name], /\.env\.preview/, name);
   }
-  for (const name of ["cw:validate", "cw:migrate", "cw:workflow", "cw:diagnostics", "cw:workspaces"]) {
+  for (const name of ["cw:validate", "cw:migrate", "cw:workflow", "cw:diagnostics", "cw:workspaces", "app:validate"]) {
     assert.equal(workspace.scripts[name], undefined, name);
   }
 
   assert.match(workflow, /run-cw-command\.yml@main/);
   assert.match(workflow, /run-npm-command\.yml@main/);
   assert.match(workflow, /publish-report@main/);
+  assert.match(workflow, /github\.event\.comment\.body == 'npm run validate:full'/);
+  assert.match(workflow, /prepare-workspaces@main/);
+  assert.match(workflow, /run-npm-command@main/);
   assert.match(workflow, /startsWith\(github\.event\.comment\.body, 'cw '\)/);
   assert.match(workflow, /startsWith\(github\.event\.comment\.body, 'npm run '\)/);
   assert.match(workflow, /pull-requests: read/);
@@ -48,10 +52,13 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.doesNotMatch(workflow, /permissions:\s*write-all/);
   assert.equal(workspace.devDependencies?.prettier, undefined);
   assert.equal(workspace.scripts["format:check"], undefined);
-  assert.equal(workspace.scripts["app:validate"], "npm run cw -- validate packages");
   assert.match(workspace.scripts["identity:deploy"], /--app identity-hub/);
   assert.match(workspace.scripts["identity:deploy:dry-run"], /--app identity-hub/);
-  assert.equal(workspace.scripts["demo:validate"], "npm run app:validate -- --package @creator-workspace/app-demo --env-file .env.preview");
+  assert.match(workspace.scripts["demo:validate"], /validate packages --package @creator-workspace\/app-demo/);
+  assert.match(validation, /Consumer workspace tests/);
+  assert.match(validation, /Demo package validation/);
+  assert.match(validation, /Registered Identity Hub resolution/);
+  assert.match(validation, /Registered Idea Garden resolution/);
   assert.match(appIgnore, /^\.creator-workspace\/$/m);
   assert.match(appIgnore, /^dist\/$/m);
 });
@@ -64,6 +71,7 @@ test("workspace configuration supports cross-workspace identity and deployment",
   assert.match(readme, /--app identity-hub/);
   assert.match(readme, /--app idea-garden/);
   assert.match(development, /deploy Identity Hub before deploying Idea Garden/);
+  assert.match(development, /npm run validate:full/);
 });
 
 test("demo app uses the v2 contract and matches the workspace demo ID", () => {
