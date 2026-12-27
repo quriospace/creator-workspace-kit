@@ -7,6 +7,8 @@ Run commands from this repository root. These scripts are the consumer-facing in
 The disposable demo has shortcuts with its app ID, Preview profile and `.env.preview` already supplied. Copy `.env.sample` to `.env.preview` and configure it first.
 
 ~~~sh
+npm run identity:deploy:dry-run
+npm run identity:deploy
 npm run demo:resolve
 npm run demo:validate
 npm run demo:build
@@ -16,7 +18,9 @@ npm run demo:deploy:dry-run
 npm run demo:deploy
 ~~~
 
-- `demo:resolve` and `demo:validate` resolve the demo app and check its contract.
+- `demo:resolve` resolves the demo app and checks its contract.
+- `demo:validate` runs package validation for the demo app package (its declared `must` checks: tests and build).
+- `identity:deploy:dry-run` and `identity:deploy` deploy the registered Identity Hub app to this workspace's Preview account; Identity Hub should be deployed before apps that depend on it.
 - `demo:build` and `demo:test` run its declared local lifecycle with `.env.preview`.
 - `demo:test:live` verifies an already deployed Preview app.
 - `demo:deploy:dry-run` performs deployment preflight without uploading.
@@ -27,12 +31,13 @@ npm run demo:deploy
 ~~~sh
 npm run apps:list
 npm run apps:resolve -- --app identity-hub
+npm run app:validate -- --app demo
 npm run app:validate -- --app identity-hub
 ~~~
 
 - `apps:list` discovers apps across the registered workspace graph and reports their source workspace.
 - `apps:resolve` resolves an app by ID or path.
-- `app:validate` checks the selected app's manifest and application contract. The current CLI performs this validation as part of app resolution.
+- `app:validate` resolves the selected app, identifies its owning workspace and package, then runs `cw validate packages --package <package-name>` from that workspace. This executes the package's declared validation groups; it is distinct from `apps:resolve`.
 
 ## Build and test
 
@@ -90,7 +95,7 @@ This repository uses the same `.github/workflows/run-command.yml` as Creator Wor
 ## Troubleshooting
 
 - **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
-- **App contract fails:** run `npm run app:validate -- --app <id>`; inspect the app's `creatorWorkspaceApp` declaration and required provider dependencies.
+- **App contract fails:** run `npm run app:validate -- --app <id>`; inspect the package validation result and the app's `creatorWorkspaceApp` declaration.
 - **Provider package cannot resolve:** verify that the selected app declares its dependencies and the registered workspace dependencies were installed.
 - **Deployment targets the wrong account:** check which caller GitHub Environment or local env file supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the selected app's deployed URL and that its health endpoint reports the expected app ID and source commit.

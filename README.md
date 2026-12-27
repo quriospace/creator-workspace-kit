@@ -13,6 +13,8 @@ Copy `.env.sample` to `.env.preview` and replace the placeholders. The demo shor
 ~~~sh
 npm install
 npm run apps:list
+npm run identity:deploy:dry-run
+npm run identity:deploy
 npm run demo:resolve
 npm run demo:validate
 npm run demo:test
@@ -29,6 +31,7 @@ The same root commands work with apps owned by Creator Workspace or another regi
 
 ~~~sh
 npm run apps:resolve -- --app identity-hub
+npm run app:validate -- --app identity-hub
 npm run app:build -- --app identity-hub
 npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
 npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview

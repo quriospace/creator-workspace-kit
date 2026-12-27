@@ -72,5 +72,14 @@
       ]
     },
     "capabilities": {}
+  },
+  "creatorWorkspaceValidation": {
+    "groups": {
+      "must": [
+        "test",
+        "build"
+      ],
+      "browser": []
+    }
   }
 }

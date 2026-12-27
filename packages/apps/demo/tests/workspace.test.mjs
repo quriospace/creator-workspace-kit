@@ -9,6 +9,8 @@ const workflow = await readFile(new URL(".github/workflows/run-command.yml", roo
 const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
+const appIgnore = await readFile(new URL("packages/apps/demo/.gitignore", root), "utf8");
+const appValidator = await readFile(new URL("scripts/validate-app.mjs", root), "utf8");
 
 test("workspace registers Creator Workspace and exposes consumer app commands", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
@@ -23,7 +25,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../creator-workspace/packages/platform/contracts");
   assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
 
-  for (const name of ["apps:list", "apps:resolve", "app:validate", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run"]) {
+  for (const name of ["apps:list", "apps:resolve", "app:validate", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
   }
   for (const name of ["demo:resolve", "demo:validate", "demo:build", "demo:test", "demo:test:live", "demo:deploy", "demo:deploy:dry-run"]) {
@@ -47,6 +49,14 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.doesNotMatch(workflow, /permissions:\s*write-all/);
   assert.equal(workspace.devDependencies?.prettier, undefined);
   assert.equal(workspace.scripts["format:check"], undefined);
+  assert.notEqual(workspace.scripts["app:validate"], workspace.scripts["apps:resolve"]);
+  assert.match(workspace.scripts["identity:deploy"], /--app identity-hub/);
+  assert.match(workspace.scripts["identity:deploy:dry-run"], /--app identity-hub/);
+  assert.match(workspace.scripts["demo:validate"], /\.env\.preview/);
+  assert.match(appIgnore, /^\.creator-workspace\/$/m);
+  assert.match(appIgnore, /^dist\/$/m);
+  assert.match(appValidator, /validate.*packages/);
+  assert.match(appValidator, /--package/);
 });
 
 test("workspace configuration supports cross-workspace identity and deployment", () => {
@@ -62,6 +72,7 @@ test("workspace configuration supports cross-workspace identity and deployment",
 test("demo app uses the v2 contract and matches the workspace demo ID", () => {
   assert.equal(app.creatorWorkspaceApp.contractVersion, 2);
   assert.equal(app.creatorWorkspaceApp.id, workspace.creatorWorkspace.appId);
+  assert.deepEqual(app.creatorWorkspaceValidation.groups.must, ["test", "build"]);
 });
 
 test("demo app declares lifecycle, provider and deployment profiles", () => {

@@ -41,6 +41,8 @@ Copy `.env.sample` to `.env.preview` and replace every placeholder. The disposab
 
 ~~~sh
 npm run apps:list
+npm run identity:deploy:dry-run
+npm run identity:deploy
 npm run demo:resolve
 npm run demo:validate
 npm run demo:test
