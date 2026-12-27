@@ -33,6 +33,17 @@ Create GitHub Environments named exactly `Development` and `Production`. PR comm
 
 The reusable workflow maps `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the Identity Hub Worker and its public browser build. It selects `IDENTITY_COOKIE_NAME` automatically for Preview/Production. It reads all deployment credentials from the calling repository's selected Environment; it does not use Creator Workspace maintainers' Cloudflare or Supabase credentials.
 
+### Verify the selected Environment
+
+The credentials must exist in this consumer repository, not only in the source Creator Workspace repository. For a PR-comment deployment, the selected Environment is exactly `Development`. Check the target repository's secret and variable names with:
+
+```sh
+gh secret list -R quriospace/creator-workspace-kit -e Development
+gh variable list -R quriospace/creator-workspace-kit -e Development
+```
+
+These commands show names only; GitHub does not expose stored secret values. A successful migration command is not sufficient evidence by itself. The migration tool in Creator Workspace now re-reads the target Environment after copying and reports whether each copied name is present. If a deployment still reports a required secret as missing, confirm that the value was supplied in the migration input file and that the migration target and deployment both name this repository's `Development` Environment. Do not place credentials in workflow variables or public build configuration.
+
 ## Supabase and identity setup
 
 Identity Hub and Idea Garden use a Supabase project owned/configured by the consumer workspace. Configure Supabase Auth, email/redirect settings and CAPTCHA for the Identity Hub URL you operate.
