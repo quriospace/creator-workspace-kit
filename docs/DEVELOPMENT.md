@@ -1,0 +1,81 @@
+# App operations
+
+Run these commands from this repository root. The root scripts are the consumer-facing shortcuts for apps in this workspace and its registered workspaces. For the complete command syntax and option behavior, use the authoritative [Creator Workspace CLI reference](https://github.com/quriospace/creator-workspace/blob/main/docs/CLI.md).
+
+## Workspace validation
+
+Run the consumer workspace integrity checks:
+
+~~~sh
+npm run validate:workspace
+~~~
+
+This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The script is maintained in this repository; update it when consumer-specific validation requirements change.
+
+## Demo shortcuts
+
+The disposable demo shortcuts supply the app ID, Preview profile and `.env.preview`. Configure that file first:
+
+~~~sh
+npm run demo:resolve
+npm run demo:validate
+npm run demo:build
+npm run demo:test
+npm run demo:test:live
+npm run demo:deploy:dry-run
+npm run demo:deploy
+~~~
+
+- `demo:resolve` resolves the demo app.
+- `demo:validate` validates the consumer-owned demo package.
+- `demo:build` and `demo:test` run its local lifecycle.
+- `demo:test:live` verifies an already deployed Preview app.
+- `demo:deploy:dry-run` performs deployment preflight without uploading.
+- `demo:deploy` deploys to Preview and verifies the returned URL.
+
+The Identity Hub shortcuts deploy the shared identity application into this workspace's Preview account:
+
+~~~sh
+npm run identity:deploy:dry-run
+npm run identity:deploy
+~~~
+
+For Idea Garden, deploy Identity Hub before deploying Idea Garden.
+
+## Discover and operate registered apps
+
+~~~sh
+npm run apps:list
+npm run apps:resolve -- --app identity-hub
+npm run apps:resolve -- --app idea-garden
+npm run app:build -- --app identity-hub
+npm run app:test -- --app identity-hub
+npm run app:test:live -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+~~~
+
+Each app keeps its own manifest, dependencies, build/test declarations, provider requirements and deployment profiles. This workspace supplies the account credentials and environment values used for deployment. See [Configuration](CONFIGURATION.md).
+
+## Identity-dependent apps
+
+For Idea Garden:
+
+1. Configure your Cloudflare account, Supabase project, Identity Hub domain and secrets (see [Configuration](CONFIGURATION.md)).
+2. Deploy `identity-hub` to Preview.
+3. Add the application origin to `IDENTITY_ALLOWED_APP_ORIGINS` and configure the shared cookie parent domain.
+4. Configure the Identity Hub URL/host and Wrangler Service Binding to target the Identity Hub Worker deployed in this account.
+5. Deploy and verify `idea-garden`. Run its explicit migration plan/apply operations against your database when required.
+
+## Creating your own apps
+
+Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep each application's manifest, Worker/browser code, build/test declarations, deployment profiles and migrations with its source workspace. Register or add the application according to the [Creator Workspace consumer setup guide](https://github.com/quriospace/creator-workspace/blob/main/governance/CONSUMER_SETUP.md).
+
+## Troubleshooting
+
+- **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
+- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run its package validation.
+- **Provider package cannot resolve:** verify that the app declares the dependency and that workspace preparation/install completed.
+- **Deployment targets the wrong account:** check which local env file or GitHub Environment supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+- **Live verification fails:** confirm the deployed URL and that the health endpoint reports the expected app ID and source commit.

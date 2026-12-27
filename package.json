@@ -1,0 +1,52 @@
+{
+  "name": "@creator-workspace/consumer-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/apps/*"
+  ],
+  "scripts": {
+    "cw": "node ../creator-workspace/packages/platform/cli/bin/cw.mjs",
+    "apps:list": "npm run cw -- apps list",
+    "apps:resolve": "npm run cw -- apps resolve",
+    "app:build": "npm run cw -- build",
+    "app:test": "npm run cw -- test",
+    "app:test:live": "npm run cw -- test:live",
+    "app:deploy:dry-run": "npm run cw -- workflow deploy --dry-run",
+    "app:deploy": "npm run cw -- workflow deploy",
+    "demo:resolve": "npm run apps:resolve -- --app demo",
+    "demo:validate": "npm run cw -- validate packages --package @creator-workspace/app-demo --env-file .env.preview",
+    "demo:build": "npm run app:build -- --app demo --env-file .env.preview",
+    "demo:test": "npm run app:test -- --app demo --env-file .env.preview",
+    "demo:test:live": "npm run app:test:live -- --app demo --profile preview --env-file .env.preview",
+    "demo:deploy:dry-run": "npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview",
+    "demo:deploy": "npm run app:deploy -- --app demo --profile preview --env-file .env.preview",
+    "identity:deploy:dry-run": "npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview",
+    "identity:deploy": "npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "validate:workspace": "node scripts/validate.mjs"
+  },
+  "overrides": {
+    "@creator-workspace/platform-contracts": "file:../../../../creator-workspace/packages/platform/contracts",
+    "@creator-workspace/platform-foundation": "file:../../../../creator-workspace/packages/platform/foundation",
+    "@creator-workspace/provider-cloudflare-deployment": "file:../../../../creator-workspace/packages/providers/cloudflare-deployment"
+  },
+  "creatorWorkspace": {
+    "contractVersion": 1,
+    "appId": "demo",
+    "workspaces": [
+      {
+        "path": "../creator-workspace",
+        "repository": "quriospace/creator-workspace",
+        "ref": "main"
+      }
+    ]
+  }
+}
