@@ -1,10 +1,12 @@
 # Creator Workspace Kit
 
-A self-contained template for building and deploying an independent application with Creator Workspace.
+An independently operated consumer workspace for building, testing and deploying applications with Creator Workspace.
 
-## Repository layout
+The kit is not limited to its starter app. It can operate on every application discovered in its registered workspace graph—including applications maintained by Creator Workspace—while using the kit owner's own Cloudflare account, Supabase project, domains, GitHub Environments and deployment credentials.
 
-Clone this repository beside Creator Workspace so both workspaces share one parent directory:
+## Workspace layout
+
+Clone this repository beside Creator Workspace:
 
 ```text
 root/
@@ -13,40 +15,43 @@ root/
     └── creator-workspace-kit/
 ```
 
-The kit owns application source and its root `package.json`. Creator Workspace owns the CLI, registry, contracts, operation implementations, providers, reusable GitHub Actions workflow and composite orchestration actions. Both are ordinary workspaces. The kit registers Creator Workspace by relative path and the `main` branch in `creatorWorkspace.workspaces`; no separate platform pin file is used.
+The kit owns its root package manifest, application source and deployment configuration. Creator Workspace supplies the shared CLI, registry, contracts, operation implementations and providers. The root `creatorWorkspace.workspaces` declaration registers the platform checkout on `main`; both repositories keep independent lockfiles and `node_modules`.
 
-## Create your application
-
-1. Create a repository from this template.
-2. Clone Creator Workspace's `main` branch into the sibling `../creator-workspace` directory.
-3. Install dependencies independently in each workspace (see [getting started](docs/GETTING_STARTED.md)).
-4. Initialize the app with `npm run init -- --id my-product --name "My Product"`.
-5. Configure only the deployment settings your application needs (see [configuration](docs/CONFIGURATION.md)).
-6. Run `npm test`, `npm run build`, and `npm run format:check`.
-7. Open a PR and comment `cw test --app my-product`.
-8. Deploy Preview with `cw workflow deploy --app my-product`.
-9. After review and merge, dispatch the same command from `main` for Production.
-
-## Useful commands
+## Use applications across the workspace graph
 
 ```sh
 npm run cw -- apps list
-npm run cw -- build --all
 npm run cw -- test --all
-npm run cw -- workflow deploy --app my-product
-npm run format
-npm run format:check
+npm run cw -- build --all
+npm run cw -- workflow deploy --app identity-hub --profile preview --env-file .env.preview
+npm run cw -- workflow deploy --app idea-garden --profile preview --env-file .env.preview
 ```
 
-## How execution works
+An app's source workspace owns its code, dependencies, manifest, tests, build, provider declarations and migrations. The consumer workspace supplies the infrastructure credentials and configuration used when operating that app. This lets you deploy Creator Workspace-owned applications into your own Cloudflare account without copying or taking ownership of their source.
 
-The kit workflow is a thin trigger and result-publishing adapter. It calls the reusable execution workflow in Creator Workspace `main`, then uses the shared report-publishing action for PR comments. GitHub loads the reusable workflow and its composite actions directly, without a separate checkout for workflow scripts. The runner checks out the caller and all registered workspaces beneath `root/workspaces`; the Creator Workspace `main` checkout supplies the current CLI and platform packages. Dependencies are installed independently in each workspace, and the command runs from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
+For the reference Idea Garden application, deploy Identity Hub first and configure the app's allowed origin, shared cookie domain and Service Binding to your Identity Hub Worker. See [Development](docs/DEVELOPMENT.md) and [Configuration](docs/CONFIGURATION.md).
 
-Start with the [documentation index](docs/README.md) for the authoritative guide by topic:
+## Create an application in this workspace
+
+1. Create a repository from this template.
+2. Clone Creator Workspace's `main` branch into the sibling `../creator-workspace` directory.
+3. Install dependencies independently in each workspace (see [Getting started](docs/GETTING_STARTED.md)).
+4. Initialize the starter with `npm run init -- --id my-product --name "My Product"`.
+5. Configure your own Cloudflare, Supabase, Identity Hub and other required resources (see [Configuration](docs/CONFIGURATION.md)).
+6. Run `npm test`, `npm run build` and `npm run format:check`.
+7. Open a PR and comment `cw test --app my-product`.
+8. Deploy Preview with `cw workflow deploy --app my-product`.
+9. After review and merge, dispatch the command from `main` for Production.
+
+## GitHub execution
+
+The kit workflow owns PR-comment/manual-dispatch triggers, GitHub Environments and a thin result-publishing adapter. It calls Creator Workspace's reusable execution workflow. That workflow checks out the exact caller revision and registered workspaces, installs dependencies independently, and runs the CLI from the caller workspace. The selected app's source can live in any registered workspace; deployment credentials always come from the calling repository's Environment.
+
+Start with the [documentation index](docs/README.md):
 
 - [Getting started](docs/GETTING_STARTED.md)
 - [Architecture and ownership](docs/ARCHITECTURE.md)
-- [Platform integration and workflow security](docs/PLATFORM_INTEGRATION.md)
+- [Platform integration](docs/PLATFORM_INTEGRATION.md)
 - [Configuration and secrets](docs/CONFIGURATION.md)
 - [Development, testing and deployment](docs/DEVELOPMENT.md)
 - [Agent instructions](AGENTS.md)

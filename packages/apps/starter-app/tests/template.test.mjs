@@ -6,6 +6,9 @@ const root = new URL("../../../../", import.meta.url);
 const workspace = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
 const app = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const workflow = await readFile(new URL(".github/workflows/cw-command.yml", root), "utf8");
+const environment = await readFile(new URL(".env.sample", root), "utf8");
+const readme = await readFile(new URL("README.md", root), "utf8");
+const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
 
 test("root package registers Creator Workspace main and reusable workflow main", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
@@ -32,6 +35,35 @@ test("root package registers Creator Workspace main and reusable workflow main",
   assert.match(workflow, /pull-requests: read/);
   assert.match(workflow, /pull-requests: write/);
   assert.doesNotMatch(workflow, /\/cw /);
+});
+
+test("consumer configuration covers cross-workspace identity and deployment capabilities", () => {
+  for (const name of [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "DATA_DATABASE_URL",
+    "IDENTITY_PROVIDER_URL",
+    "IDENTITY_PROVIDER_PUBLISHABLE_KEY",
+    "IDENTITY_COOKIE_DOMAIN",
+    "IDENTITY_ALLOWED_APP_ORIGINS",
+    "IDENTITY_COOKIE_SECRET",
+    "IDENTITY_HUB_URL",
+    "IDENTITY_HUB_HOST",
+    "TURNSTILE_SITE_KEY",
+    "TURNSTILE_SECRET_KEY",
+    "TURNSTILE_SESSION_SECRET",
+    "AI_ENABLED",
+    "APP_CONFIG_IDENTITY_HUB_URL",
+  ]) {
+    assert.match(environment, new RegExp("^" + name + "=", "m"), name);
+  }
+  assert.match(readme, /applications discovered in its registered workspace graph/i);
+  assert.match(readme, /--app identity-hub/);
+  assert.match(readme, /--app idea-garden/);
+  assert.match(development, /deploy Identity Hub before deploying Idea Garden/);
 });
 
 test("application identity uses the v2 app contract and matches the root app ID", () => {
