@@ -11,7 +11,7 @@ The repository includes a disposable demo app. Use it to inspect the application
 Copy `.env.sample` to `.env.preview` and replace the placeholders. The demo shortcuts below use that file explicitly:
 
 ~~~sh
-npm install
+npm ci
 npm run apps:list
 npm run identity:deploy:dry-run
 npm run identity:deploy
