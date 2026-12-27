@@ -49,8 +49,9 @@ Place this repository beside a checkout of Creator Workspace, keep that checkout
 Use the same end-user workflow as Creator Workspace:
 
 - Comment on a pull request with a `cw ...` command or `npm run ...` command.
-- Use **Actions → Run command** on `main` for manual Production operations.
-- PR commands use this repository's Development Environment; manual dispatch uses its Production Environment.
+- PR-comment `cw ...` commands use this repository's **Development** Environment.
+- Use **Actions → Run command** on `main` to dispatch a `cw ...` command against the **Production** Environment.
+- `npm run ...` commands use the unprivileged npm workflow. They do not attach either GitHub Environment or receive deployment secrets/credentials, including when manually dispatched from `main`.
 - Shared execution and report publishing are provided by Creator Workspace, while credentials remain owned by this repository.
 
 ## Documentation
