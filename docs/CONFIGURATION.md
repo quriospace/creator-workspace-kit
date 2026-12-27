@@ -4,7 +4,7 @@ This workspace supplies infrastructure configuration and credentials for every a
 
 Create GitHub Environments named exactly `Development` and `Production`. Configure separate resources and credentials in each Environment, and add Production protection/reviewers according to your deployment policy.
 
-The shared workflow's command routing, Environment selection, permissions and credential-release behavior are documented in [Creator Workspace's GitHub command workflow guide](../../creator-workspace/docs/GITHUB_WORKFLOWS.md). Do not duplicate that workflow policy here.
+The shared workflow's command routing, Environment selection, permissions and credential-release behavior are documented in [Creator Workspace's GitHub command workflow guide](https://github.com/quriospace/creator-workspace/blob/main/docs/GITHUB_WORKFLOWS.md). Do not duplicate that workflow policy here.
 
 ## GitHub Environment variables
 

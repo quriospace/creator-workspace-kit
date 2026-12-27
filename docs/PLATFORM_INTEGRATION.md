@@ -31,12 +31,12 @@ git -C ../creator-workspace pull --ff-only origin main
 
 Install each repository independently. Keep each lockfile and `node_modules` in its own repository; do not copy platform packages into this workspace.
 
-The registration is consumed by Creator Workspace's registry and workspace-preparation packages. See the authoritative [workspace model](../../creator-workspace/docs/WORKSPACES.md) for registration fields, graph traversal, source materialization and dependency preparation.
+The registration is consumed by Creator Workspace's registry and workspace-preparation packages. See the authoritative [workspace model](https://github.com/quriospace/creator-workspace/blob/main/docs/WORKSPACES.md) for registration fields, graph traversal, source materialization and dependency preparation.
 
 ## GitHub Actions caller integration
 
 `.github/workflows/run-command.yml` is this repository's caller workflow and should remain aligned with Creator Workspace `main`. It invokes the shared `cw` and npm reusable workflows and publishes PR-comment results. Keep repository-specific infrastructure and deployment settings in this repository's GitHub Environments.
 
-Do not copy reusable-workflow internals, job sequencing, revision selection, permission rules or credential-boundary explanations here. The single authoritative reference for those details is [Creator Workspace GitHub command workflows](../../creator-workspace/docs/GITHUB_WORKFLOWS.md).
+Do not copy reusable-workflow internals, job sequencing, revision selection, permission rules or credential-boundary explanations here. The single authoritative reference for those details is [Creator Workspace GitHub command workflows](https://github.com/quriospace/creator-workspace/blob/main/docs/GITHUB_WORKFLOWS.md).
 
 For the variables and secrets this consumer must configure, see [Configuration](CONFIGURATION.md).

@@ -24,7 +24,7 @@ The root `package.json` registers `../creator-workspace` on `main`. Keep the sib
 
 A workspace can own application source without owning the infrastructure where it is deployed. This repository supplies its own account configuration and credentials for any selected app in the registered workspace graph.
 
-For platform package boundaries and cross-workspace discovery rules, use the authoritative [Creator Workspace architecture](../../creator-workspace/docs/CREATOR_WORKSPACE_ARCHITECTURE.md) and [workspace model](../../creator-workspace/docs/WORKSPACES.md).
+For platform package boundaries and cross-workspace discovery rules, use the authoritative [Creator Workspace architecture](https://github.com/quriospace/creator-workspace/blob/main/docs/CREATOR_WORKSPACE_ARCHITECTURE.md) and [workspace model](https://github.com/quriospace/creator-workspace/blob/main/docs/WORKSPACES.md).
 
 ## Disposable demo
 

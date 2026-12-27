@@ -29,7 +29,7 @@ npm ci
 
 Use `npm install` only when intentionally changing this repository's lockfile, and commit the manifest and lockfile together. Do not copy platform packages here or combine lockfiles.
 
-For the platform's workspace discovery and preparation behavior, see [Creator Workspace's workspace model](../../creator-workspace/docs/WORKSPACES.md).
+For the platform's workspace discovery and preparation behavior, see [Creator Workspace's workspace model](https://github.com/quriospace/creator-workspace/blob/main/docs/WORKSPACES.md).
 
 ## Configure deployment environments
 

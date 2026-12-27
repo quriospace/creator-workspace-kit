@@ -14,16 +14,16 @@ This repository is a consumer workspace. Start here, then read only the consumer
 
 ## Authoritative Creator Workspace references
 
-Use the [Creator Workspace documentation index](../creator-workspace/docs/README.md) to locate platform guidance. In particular:
+Use the [Creator Workspace documentation index](https://github.com/quriospace/creator-workspace/blob/main/docs/README.md) to locate platform guidance. These links target the authoritative repository on GitHub; the local sibling checkout remains at `../creator-workspace`. In particular:
 
-- [Package architecture and responsibility boundaries](../creator-workspace/docs/CREATOR_WORKSPACE_ARCHITECTURE.md)
-- [Workspace model and preparation](../creator-workspace/docs/WORKSPACES.md)
-- [Application execution model](../creator-workspace/docs/APPLICATION_EXECUTION_MODEL.md)
-- [Platform operation contracts and lifecycle](../creator-workspace/docs/PLATFORM_OPERATIONS.md)
-- [CLI commands and options](../creator-workspace/docs/CLI.md)
-- [GitHub command workflows and security boundaries](../creator-workspace/docs/GITHUB_WORKFLOWS.md)
+- [Package architecture and responsibility boundaries](https://github.com/quriospace/creator-workspace/blob/main/docs/CREATOR_WORKSPACE_ARCHITECTURE.md)
+- [Workspace model and preparation](https://github.com/quriospace/creator-workspace/blob/main/docs/WORKSPACES.md)
+- [Application execution model](https://github.com/quriospace/creator-workspace/blob/main/docs/APPLICATION_EXECUTION_MODEL.md)
+- [Platform operation contracts and lifecycle](https://github.com/quriospace/creator-workspace/blob/main/docs/PLATFORM_OPERATIONS.md)
+- [CLI commands and options](https://github.com/quriospace/creator-workspace/blob/main/docs/CLI.md)
+- [GitHub command workflows and security boundaries](https://github.com/quriospace/creator-workspace/blob/main/docs/GITHUB_WORKFLOWS.md)
 
-For implementation work, inspect the relevant Creator Workspace package `README.md`, `package.json`, public exports and tests. Start with the [application examples](../creator-workspace/packages/apps/idea-garden/README.md) and [Identity Hub](../creator-workspace/packages/apps/identity-hub/README.md) when useful; use the [contracts package](../creator-workspace/packages/platform/contracts/README.md), [runtime package](../creator-workspace/packages/runtime/README.md), and relevant [capability](../creator-workspace/packages/capabilities/) or [provider](../creator-workspace/packages/providers/) package documentation for their APIs. The [CLI package](../creator-workspace/packages/platform/cli/README.md) documents the executable boundary.
+For application-specific setup, use the [consumer application setup guide](https://github.com/quriospace/creator-workspace/blob/main/governance/CONSUMER_SETUP.md). For implementation work, inspect the relevant Creator Workspace package `README.md`, `package.json`, public exports and tests. Start with the [application examples](https://github.com/quriospace/creator-workspace/blob/main/packages/apps/idea-garden/README.md) and [Identity Hub](https://github.com/quriospace/creator-workspace/blob/main/packages/apps/identity-hub/README.md) when useful; use the [contracts package](https://github.com/quriospace/creator-workspace/blob/main/packages/platform/contracts/README.md), [runtime package](https://github.com/quriospace/creator-workspace/blob/main/packages/runtime/README.md), and relevant [capability packages](https://github.com/quriospace/creator-workspace/tree/main/packages/capabilities) or [provider packages](https://github.com/quriospace/creator-workspace/tree/main/packages/providers) package documentation for their APIs. The [CLI package](https://github.com/quriospace/creator-workspace/blob/main/packages/platform/cli/README.md) documents the executable boundary.
 
 ## Consumer ownership and working rules
 

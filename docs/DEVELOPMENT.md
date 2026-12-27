@@ -1,6 +1,6 @@
 # App operations
 
-Run these commands from this repository root. The root scripts are the consumer-facing shortcuts for apps in this workspace and its registered workspaces. For the complete command syntax and option behavior, use the authoritative [Creator Workspace CLI reference](../../creator-workspace/docs/CLI.md).
+Run these commands from this repository root. The root scripts are the consumer-facing shortcuts for apps in this workspace and its registered workspaces. For the complete command syntax and option behavior, use the authoritative [Creator Workspace CLI reference](https://github.com/quriospace/creator-workspace/blob/main/docs/CLI.md).
 
 ## Workspace validation
 
@@ -70,7 +70,7 @@ For Idea Garden:
 
 ## Creating your own apps
 
-Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep each application's manifest, Worker/browser code, build/test declarations, deployment profiles and migrations with its source workspace. Register or add the application according to the [Creator Workspace consumer setup guide](../../creator-workspace/governance/CONSUMER_SETUP.md).
+Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep each application's manifest, Worker/browser code, build/test declarations, deployment profiles and migrations with its source workspace. Register or add the application according to the [Creator Workspace consumer setup guide](https://github.com/quriospace/creator-workspace/blob/main/governance/CONSUMER_SETUP.md).
 
 ## Troubleshooting
 
