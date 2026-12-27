@@ -1,34 +1,42 @@
 # Creator Workspace
 
-An independently operated workspace for building, testing and deploying applications across a registered workspace graph.
+An independently operated workspace for discovering, building, testing and deploying applications across a registered workspace graph.
 
-This repository owns its applications, configuration, infrastructure targets and deployment credentials. Creator Workspace provides the shared platform CLI, workspace discovery, application lifecycle operations, providers and reusable GitHub execution workflows. Applications maintained in other registered workspaces can be deployed to infrastructure owned by this repository.
+This repository owns its application source, infrastructure targets, configuration and deployment credentials. Creator Workspace provides the shared application platform. Apps maintained in other registered workspaces can be deployed to infrastructure owned by this repository.
 
-## Applications across workspaces
+## Get started
 
-```sh
-npm run cw -- apps list
-npm run cw -- test --all
-npm run cw -- build --all
-npm run cw -- workflow deploy --app identity-hub --profile preview --env-file .env.preview
-npm run cw -- workflow deploy --app idea-garden --profile preview --env-file .env.preview
-```
+The repository includes a disposable demo app. Use it to inspect the application contract, provider declaration, build, tests and deployment configuration. Deploy it to verify your setup, then replace it with your own apps or remove it.
 
-Application source, manifests, dependencies, tests, build steps and migrations remain with the owning application workspace. This workspace supplies the Cloudflare account, Supabase project, domains, environment configuration and credentials used to operate them.
+~~~sh
+npm install
+npm run apps:list
+npm run apps:resolve -- --app demo
+npm run app:test -- --app demo
+npm run app:build -- --app demo
+npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview
+~~~
 
-Applications that use shared identity require Identity Hub to be deployed and configured first. See [Configuration](docs/CONFIGURATION.md) and [Development](docs/DEVELOPMENT.md).
+To deploy for real, use `npm run app:deploy` with the same app/profile options. Configure your own Cloudflare account and GitHub Environments first.
+
+## Operate apps from registered workspaces
+
+The same root commands work with apps owned by Creator Workspace or another registered workspace:
+
+~~~sh
+npm run apps:resolve -- --app identity-hub
+npm run app:build -- --app identity-hub
+npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+~~~
+
+Application source, manifests, dependencies, tests, providers and migrations remain with the owning app. This workspace supplies the infrastructure and credentials used to operate it.
+
+Applications using shared identity require Identity Hub to be deployed and configured first. See [Configuration](docs/CONFIGURATION.md) and [Development](docs/DEVELOPMENT.md).
 
 ## Workspace setup
 
-Place this repository beside a checkout of Creator Workspace:
-
-```text
-workspaces/
-├── creator-workspace/
-└── <this-repository>/
-```
-
-Keep the Creator Workspace checkout on `main`, install dependencies independently in each repository, then configure your own infrastructure and GitHub Environments. See [Setup](docs/GETTING_STARTED.md).
+Place this repository beside a checkout of Creator Workspace, keep that checkout on `main`, and install dependencies independently in each repository. See [Setup](docs/GETTING_STARTED.md).
 
 ## GitHub command workflow
 
@@ -44,5 +52,5 @@ Use the same end-user workflow as Creator Workspace:
 - [Setup](docs/GETTING_STARTED.md)
 - [Architecture and ownership](docs/ARCHITECTURE.md)
 - [Configuration and secrets](docs/CONFIGURATION.md)
-- [Development, testing and deployment](docs/DEVELOPMENT.md)
+- [App operations](docs/DEVELOPMENT.md)
 - [Platform integration and security](docs/PLATFORM_INTEGRATION.md)

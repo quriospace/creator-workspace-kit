@@ -10,9 +10,10 @@ const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
 
-test("workspace registers Creator Workspace and exposes the shared command workflow", () => {
+test("workspace registers Creator Workspace and exposes consumer app commands", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
-  assert.equal(workspace.creatorWorkspace.appId, app.creatorWorkspaceApp.id);
+  assert.equal(workspace.creatorWorkspace.appId, "demo");
+  assert.equal(app.creatorWorkspaceApp.id, "demo");
   assert.deepEqual(workspace.workspaces, ["packages/apps/*"]);
   const [source] = workspace.creatorWorkspace.workspaces;
   assert.equal(source.path, "../creator-workspace");
@@ -21,6 +22,12 @@ test("workspace registers Creator Workspace and exposes the shared command workf
   assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../creator-workspace/packages/platform/foundation");
   assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../creator-workspace/packages/platform/contracts");
   assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
+  for (const name of ["apps:list", "apps:resolve", "app:validate", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run"]) {
+    assert.equal(typeof workspace.scripts[name], "string", name);
+  }
+  for (const name of ["cw:validate", "cw:migrate", "cw:workflow", "cw:diagnostics", "cw:workspaces"]) {
+    assert.equal(workspace.scripts[name], undefined, name);
+  }
   assert.match(workflow, /run-cw-command\.yml@main/);
   assert.match(workflow, /run-npm-command\.yml@main/);
   assert.match(workflow, /publish-report@main/);
@@ -44,12 +51,12 @@ test("workspace configuration supports cross-workspace identity and deployment",
   assert.match(development, /deploy Identity Hub before deploying Idea Garden/);
 });
 
-test("application identity uses the v2 contract and matches the workspace app ID", () => {
+test("demo app uses the v2 contract and matches the workspace demo ID", () => {
   assert.equal(app.creatorWorkspaceApp.contractVersion, 2);
   assert.equal(app.creatorWorkspaceApp.id, workspace.creatorWorkspace.appId);
 });
 
-test("application declares tests, deployment profiles and its provider dependency", () => {
+test("demo app declares lifecycle, provider and deployment profiles", () => {
   assert.deepEqual(app.creatorWorkspaceApp.build.args, ["run", "build"]);
   assert.deepEqual(app.creatorWorkspaceApp.tests.local[0].args, ["test"]);
   assert.equal(app.creatorWorkspaceApp.tests.live.preview, "./tests/live.mjs");

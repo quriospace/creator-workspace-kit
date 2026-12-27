@@ -4,11 +4,11 @@
 
 The root `package.json` is the single source of truth for the workspace graph:
 
-```json
+~~~json
 {
   "creatorWorkspace": {
     "contractVersion": 1,
-    "appId": "application",
+    "appId": "demo",
     "workspaces": [
       {
         "path": "../creator-workspace",
@@ -18,16 +18,16 @@ The root `package.json` is the single source of truth for the workspace graph:
     ]
   }
 }
-```
+~~~
 
 The Creator Workspace dependency follows `main` for local workspace setup and GitHub Actions. Do not pin a commit SHA or release version: this workspace uses the current platform CLI, packages and contracts.
 
 For local development, fast-forward the sibling checkout before working:
 
-```sh
+~~~sh
 git -C ../creator-workspace switch main
 git -C ../creator-workspace pull --ff-only origin main
-```
+~~~
 
 GitHub workspace preparation clones public Creator Workspace from `main`. Each workspace retains its own lockfile and `node_modules`; dependencies are installed independently with lifecycle scripts disabled.
 

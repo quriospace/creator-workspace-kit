@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A disposable demo app for Creator Workspace." />
+    <title>Demo app</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">CREATOR WORKSPACE · DEMO</p>
+      <h1>Your app starts here.</h1>
+      <p>Explore this working app, then replace it with your product.</p>
+      <p class="status" id="status">Checking app health…</p>
+    </main>
+    <script>
+      fetch("/health")
+        .then((response) => response.json())
+        .then((data) => {
+          document.querySelector("#status").textContent =
+            data.status === "ok" ? "Demo app is running." : "Demo app health check failed.";
+        })
+        .catch(() => {
+          document.querySelector("#status").textContent = "Demo app health check failed.";
+        });
+    </script>
+  </body>
+</html>

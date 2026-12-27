@@ -4,11 +4,11 @@
 
 Each repository is an ordinary workspace beneath one common parent:
 
-```text
+~~~text
 workspaces/
 ├── creator-workspace/
 └── <this-repository>/
-```
+~~~
 
 The root `package.json` registers Creator Workspace using a relative path, repository name and `main` branch. The same declaration drives local discovery and GitHub Actions checkout.
 
@@ -26,19 +26,26 @@ The root `package.json` registers Creator Workspace using a relative path, repos
 
 A workspace owns its source; it does not have to own the infrastructure where that source is deployed. This repository supplies the deployment account and configuration for any selected application in its registered workspace graph.
 
+## Disposable demo app
+
+`packages/apps/demo` is a complete, disposable reference app. It demonstrates the app manifest, contract version, build lifecycle, local/live tests, Cloudflare deployment provider, deployment profiles and runtime bindings. It is not a required foundation for consumer apps and can be removed at any time.
+
+Use its structure as a reference when creating an app for your product. The root scripts operate on an app ID, so the same commands work for `demo`, `identity-hub`, `idea-garden` or another app discovered in the registered graph.
+
 ## Cross-workspace applications
 
-The CLI discovers applications in this repository and all registered workspaces. List, build, test and deploy an application by ID regardless of which registered workspace owns its source:
+The CLI discovers applications in this repository and all registered workspaces. The root commands provide a consumer-facing interface:
 
-```sh
-npm run cw -- apps list
-npm run cw -- test --app identity-hub
-npm run cw -- build --app identity-hub
-npm run cw -- workflow deploy --app identity-hub --profile preview --env-file .env.preview
-npm run cw -- workflow deploy --app idea-garden --profile preview --env-file .env.preview
-```
+~~~sh
+npm run apps:list
+npm run apps:resolve -- --app identity-hub
+npm run app:test -- --app identity-hub
+npm run app:build -- --app identity-hub
+npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+~~~
 
-The source workspace retains its application manifest, dependencies, build scripts, tests, Wrangler configuration and migrations. The platform installs dependencies separately in each workspace and runs the selected application's declared lifecycle. No source, lockfile or `node_modules` is copied or merged.
+Resolving an app validates its manifest and contract. The source workspace retains its application manifest, dependencies, build scripts, tests, Wrangler configuration and migrations. The platform installs dependencies separately in each workspace and runs the selected application's declared lifecycle. No source, lockfile or `node_modules` is copied or merged.
 
 The selected app's deployment profile defines its deployment resources; Cloudflare credentials and runtime configuration come from this repository's local environment or GitHub Environment. This allows applications maintained by Creator Workspace to run in a separately owned Cloudflare account.
 

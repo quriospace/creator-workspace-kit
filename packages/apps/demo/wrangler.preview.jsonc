@@ -1,9 +1,9 @@
 {
-  "name": "application",
+  "name": "demo-preview",
   "main": "./worker/index.mjs",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
-  "vars": { "APP_ID": "application" },
+  "vars": { "APP_ID": "demo" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

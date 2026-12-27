@@ -1,54 +1,51 @@
-# Development, testing and deployment
+# App operations
 
-## Local setup
+Run commands from this repository root. These scripts are the consumer-facing interface for operating any app discovered in this workspace or a registered workspace. Pass options after `--`.
 
-Keep Creator Workspace checked out on `main` in the sibling `../creator-workspace` directory and fast-forward it before working. Install each workspace independently:
+## Discover and inspect apps
 
-```sh
-cd ../creator-workspace && git switch main && git pull --ff-only origin main && npm ci
-cd ../<your-repository-directory> && npm install
-```
+~~~sh
+npm run apps:list
+npm run apps:resolve -- --app demo
+npm run app:validate -- --app demo
+npm run apps:resolve -- --app identity-hub
+~~~
 
-## Discover and operate applications
+- `apps:list` discovers apps across the registered workspace graph and reports their source workspace.
+- `apps:resolve` resolves an app by ID or path.
+- `app:validate` checks the selected app's manifest and application contract. The current CLI performs this validation as part of app resolution.
 
-Run commands from this repository root. The CLI discovers applications here and in all registered workspaces:
+## Build and test
 
-```sh
-npm run cw -- apps list
-npm run cw -- test --all
-npm run cw -- build --all
-npm run cw -- test --app identity-hub
-npm run cw -- build --app identity-hub
-npm run cw -- workflow deploy --app identity-hub --profile preview --env-file .env.preview
-npm run cw -- workflow deploy --app idea-garden --profile preview --env-file .env.preview
-```
+~~~sh
+npm run app:build -- --app demo
+npm run app:test -- --app demo
+npm run app:build -- --app identity-hub
+npm run app:test -- --app identity-hub
+npm run app:test:live -- --app identity-hub --profile preview
+~~~
 
-The selected application keeps its own source, dependencies, manifest, build/test lifecycle, deployment profiles and migration declarations. This repository supplies credentials and environment configuration. Applications maintained by Creator Workspace can therefore be deployed into this repository's Cloudflare account without transferring source ownership.
+The selected app's manifest determines its build command, local tests, live tests, provider dependencies, capabilities and deployment profiles. Each app keeps its own dependencies and lifecycle declarations in its source workspace.
 
-## Platform command reference
+## Dry-run and deploy
 
-The shared CLI is available from this repository root:
+~~~sh
+npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview
+npm run app:deploy -- --app demo --profile preview --env-file .env.preview
+~~~
 
-| Command | Purpose |
-| --- | --- |
-| `cw apps list` / `cw apps resolve` | Discover applications across registered workspaces or resolve one app. |
-| `cw test --app <id>` / `cw test --all` | Run app-declared local tests. |
-| `cw build --app <id>` / `cw build --all` | Build one or all discovered applications. |
-| `cw test:live --app <id> --profile <profile>` | Verify a deployed app's health and live assertions. |
-| `cw deploy --app <id> --profile <profile>` | Deploy an already-built application artifact. |
-| `cw workflow deploy --app <id> --profile <profile>` | Run prepare, deploy and live verification stages. |
-| `cw workflow deploy --app <id> --stage <prepare\|deploy\|verify>` | Run one deployment lifecycle stage. |
-| `cw migrate plan --app <id> --profile <profile>` | Inspect pending database migrations. |
-| `cw migrate apply --app <id> --profile <profile>` | Apply explicitly approved migrations. |
-| `cw workflow migrate plan --app <id> --profile <profile>` | Run the migration plan workflow. |
-| `cw workflow migrate apply --app <id> --profile <profile>` | Run the migration apply workflow. |
-| `cw validate packages` | Validate packages in the current workspace. |
-| `cw diagnostics verify` | Verify the current workspace diagnostics. |
-| `cw workspaces prepare` | Materialize and install the registered workspace graph. |
+The dry-run executes preparation, tests, build and provider preflight checks. It does not upload a Worker, write secrets or activate routes. A normal deploy runs prepare → deploy → live verification.
 
-Prefix commands with `npm run cw --` when running them through this repository's npm script. The root package also provides the `cw:*` convenience aliases. Add `--json` where supported for machine-readable output. The selected app's manifest determines which tests, build steps, providers and migrations are available.
+The same commands can target apps maintained elsewhere:
 
-## Identity-dependent applications
+~~~sh
+npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+~~~
+
+The source app's deployment profile and provider declaration determine how it is deployed. This repository supplies the account credentials and environment values. No Creator Workspace maintainer credentials are used.
+
+## Identity-dependent apps
 
 For Idea Garden, deploy Identity Hub before deploying Idea Garden:
 
@@ -58,30 +55,26 @@ For Idea Garden, deploy Identity Hub before deploying Idea Garden:
 4. Configure the Idea Garden Wrangler Service Binding to target your deployed Identity Hub Worker. Confirm the Worker name matches the Identity Hub Preview/Production name in your account.
 5. Deploy and verify `idea-garden`. Run its explicit migration plan/apply operations against your database when required.
 
-The selected application's README and manifest describe its capabilities and runtime bindings. This repository owns the external accounts, secrets, domains, database and deployed resources.
+## Creating your own apps
+
+Use `packages/apps/demo` as a reference, not as a dependency. A consumer app owns its:
+
+- `creatorWorkspaceApp` manifest and contract version;
+- build command and generated artifact declaration;
+- local and live test declarations;
+- provider dependencies, capabilities and deployment profiles;
+- app-specific runtime bindings, Worker code and migrations.
+
+Add the app under `packages/apps/<app-id>`, give it a unique ID, and declare the providers and capabilities it uses in its own package manifest. The workspace-level scripts above operate on the ID; they do not assume the app is the demo.
 
 ## GitHub command workflow
 
 This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows. PR comments use Development; manual dispatch is restricted to `main` and uses Production. The reusable workflow runs in the caller's context, so the selected Environment and deployment credentials belong to this repository.
 
-Keep the caller workflow synchronized with Creator Workspace rather than introducing a separate command path.
-
-## Deployment lifecycle
-
-```text
-prepare: application tests -> build
-deploy:  provider deployment
-verify:  application live tests
-all:     prepare -> deploy -> verify
-```
-
-Dry-run does not upload a Worker or write secrets. Migrations are explicit plan/apply operations; they are not run by build, deploy, Preview deployment or application startup. Use the selected app's declared migration provider and profile.
-
 ## Troubleshooting
 
-- **Platform workspace checkout fails:** verify that the workspace path is correct and the Creator Workspace checkout is on `main`.
-- **CLI cannot find an app:** run `npm run cw -- apps list` and check the root workspace registration and source app manifest.
+- **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
+- **App contract fails:** run `npm run app:validate -- --app <id>`; inspect the app's `creatorWorkspaceApp` declaration and required provider dependencies.
 - **Provider package cannot resolve:** verify that the selected app declares its dependencies and the registered workspace dependencies were installed.
-- **Deployment targets the wrong account:** check which caller GitHub Environment or local `.env` file supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
-- **Identity session fails:** verify the Identity Hub URL, shared cookie domain, exact allowed app origins, Hub Worker name/Service Binding, Supabase Auth configuration and matching Preview/Production secrets.
+- **Deployment targets the wrong account:** check which caller GitHub Environment or local env file supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the selected app's deployed URL and that its health endpoint reports the expected app ID and source commit.

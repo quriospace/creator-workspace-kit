@@ -9,4 +9,4 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(path.join(root, "site"), output, { recursive: true });
 
-console.log("Built application into dist/.");
+console.log("Built demo app into dist/.");
