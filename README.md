@@ -8,16 +8,20 @@ This repository owns its application source, infrastructure targets, configurati
 
 The repository includes a disposable demo app. Use it to inspect the application contract, provider declaration, build, tests and deployment configuration. Deploy it to verify your setup, then replace it with your own apps or remove it.
 
+Copy `.env.sample` to `.env.preview` and replace the placeholders. The demo shortcuts below use that file explicitly:
+
 ~~~sh
 npm install
 npm run apps:list
-npm run apps:resolve -- --app demo
-npm run app:test -- --app demo
-npm run app:build -- --app demo
-npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview
+npm run demo:resolve
+npm run demo:validate
+npm run demo:test
+npm run demo:build
+npm run demo:deploy:dry-run
+npm run demo:deploy
 ~~~
 
-To deploy for real, use `npm run app:deploy` with the same app/profile options. Configure your own Cloudflare account and GitHub Environments first.
+The demo shortcuts select the Preview profile and `.env.preview`. Use the general `app:*` scripts to operate any app by ID.
 
 ## Operate apps from registered workspaces
 

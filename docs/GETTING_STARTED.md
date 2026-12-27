@@ -37,14 +37,21 @@ Creator Workspace is public and is checked out anonymously from `main`.
 
 ## First app operations
 
-The disposable `demo` app is a working reference. From this repository root:
+Copy `.env.sample` to `.env.preview` and replace every placeholder. The disposable `demo` app is a working reference; its shortcuts use `.env.preview` and the Preview profile:
 
 ~~~sh
 npm run apps:list
-npm run apps:resolve -- --app demo
-npm run app:test -- --app demo
-npm run app:build -- --app demo
-npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview
+npm run demo:resolve
+npm run demo:validate
+npm run demo:test
+npm run demo:build
+npm run demo:deploy:dry-run
+~~~
+
+When the dry-run is ready and the account is configured, deploy it:
+
+~~~sh
+npm run demo:deploy
 ~~~
 
 Copy the demo app's structure and adapt its manifest, capabilities, provider dependencies, build and test declarations to your product. The demo can be removed when it is no longer useful.

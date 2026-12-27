@@ -3,7 +3,9 @@
   "main": "./worker/index.mjs",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
-  "vars": { "APP_ID": "demo" },
+  "vars": {
+    "APP_ID": "demo"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

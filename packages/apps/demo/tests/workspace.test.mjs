@@ -22,12 +22,20 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../creator-workspace/packages/platform/foundation");
   assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../creator-workspace/packages/platform/contracts");
   assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
+
   for (const name of ["apps:list", "apps:resolve", "app:validate", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
+  }
+  for (const name of ["demo:resolve", "demo:validate", "demo:build", "demo:test", "demo:test:live", "demo:deploy", "demo:deploy:dry-run"]) {
+    assert.equal(typeof workspace.scripts[name], "string", name);
+    if (name !== "demo:resolve" && name !== "demo:validate") {
+      assert.match(workspace.scripts[name], /\.env\.preview/, name);
+    }
   }
   for (const name of ["cw:validate", "cw:migrate", "cw:workflow", "cw:diagnostics", "cw:workspaces"]) {
     assert.equal(workspace.scripts[name], undefined, name);
   }
+
   assert.match(workflow, /run-cw-command\.yml@main/);
   assert.match(workflow, /run-npm-command\.yml@main/);
   assert.match(workflow, /publish-report@main/);
@@ -42,7 +50,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
 });
 
 test("workspace configuration supports cross-workspace identity and deployment", () => {
-  for (const name of ["CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN","SUPABASE_URL","SUPABASE_PUBLISHABLE_KEY","SUPABASE_SERVICE_ROLE_KEY","DATA_DATABASE_URL","IDENTITY_PROVIDER_URL","IDENTITY_PROVIDER_PUBLISHABLE_KEY","IDENTITY_COOKIE_DOMAIN","IDENTITY_ALLOWED_APP_ORIGINS","IDENTITY_COOKIE_SECRET","IDENTITY_HUB_URL","IDENTITY_HUB_HOST","TURNSTILE_SITE_KEY","TURNSTILE_SECRET_KEY","TURNSTILE_SESSION_SECRET","AI_ENABLED","APP_CONFIG_IDENTITY_HUB_URL"]) {
+  for (const name of ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SERVICE_ROLE_KEY", "DATA_DATABASE_URL", "IDENTITY_PROVIDER_URL", "IDENTITY_PROVIDER_PUBLISHABLE_KEY", "IDENTITY_COOKIE_DOMAIN", "IDENTITY_ALLOWED_APP_ORIGINS", "IDENTITY_COOKIE_SECRET", "IDENTITY_HUB_URL", "IDENTITY_HUB_HOST", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "TURNSTILE_SESSION_SECRET", "AI_ENABLED", "APP_CONFIG_IDENTITY_HUB_URL"]) {
     assert.match(environment, new RegExp("^" + name + "=", "m"), name);
   }
   assert.match(readme, /applications across a registered workspace graph/i);

@@ -2,13 +2,32 @@
 
 Run commands from this repository root. These scripts are the consumer-facing interface for operating any app discovered in this workspace or a registered workspace. Pass options after `--`.
 
+## Demo app shortcuts
+
+The disposable demo has shortcuts with its app ID, Preview profile and `.env.preview` already supplied. Copy `.env.sample` to `.env.preview` and configure it first.
+
+~~~sh
+npm run demo:resolve
+npm run demo:validate
+npm run demo:build
+npm run demo:test
+npm run demo:test:live
+npm run demo:deploy:dry-run
+npm run demo:deploy
+~~~
+
+- `demo:resolve` and `demo:validate` resolve the demo app and check its contract.
+- `demo:build` and `demo:test` run its declared local lifecycle with `.env.preview`.
+- `demo:test:live` verifies an already deployed Preview app.
+- `demo:deploy:dry-run` performs deployment preflight without uploading.
+- `demo:deploy` runs the Preview prepare, deploy and live-verification workflow.
+
 ## Discover and inspect apps
 
 ~~~sh
 npm run apps:list
-npm run apps:resolve -- --app demo
-npm run app:validate -- --app demo
 npm run apps:resolve -- --app identity-hub
+npm run app:validate -- --app identity-hub
 ~~~
 
 - `apps:list` discovers apps across the registered workspace graph and reports their source workspace.
@@ -18,11 +37,9 @@ npm run apps:resolve -- --app identity-hub
 ## Build and test
 
 ~~~sh
-npm run app:build -- --app demo
-npm run app:test -- --app demo
 npm run app:build -- --app identity-hub
 npm run app:test -- --app identity-hub
-npm run app:test:live -- --app identity-hub --profile preview
+npm run app:test:live -- --app identity-hub --profile preview --env-file .env.preview
 ~~~
 
 The selected app's manifest determines its build command, local tests, live tests, provider dependencies, capabilities and deployment profiles. Each app keeps its own dependencies and lifecycle declarations in its source workspace.
@@ -30,8 +47,8 @@ The selected app's manifest determines its build command, local tests, live test
 ## Dry-run and deploy
 
 ~~~sh
-npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview
-npm run app:deploy -- --app demo --profile preview --env-file .env.preview
+npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
 ~~~
 
 The dry-run executes preparation, tests, build and provider preflight checks. It does not upload a Worker, write secrets or activate routes. A normal deploy runs prepare → deploy → live verification.
@@ -39,7 +56,6 @@ The dry-run executes preparation, tests, build and provider preflight checks. It
 The same commands can target apps maintained elsewhere:
 
 ~~~sh
-npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
 npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
 ~~~
 

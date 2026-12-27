@@ -4,8 +4,13 @@
   "private": true,
   "type": "module",
   "packageManager": "npm@10.9.2",
-  "engines": { "node": ">=22.0.0", "npm": ">=10.0.0" },
-  "workspaces": ["packages/apps/*"],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/apps/*"
+  ],
   "scripts": {
     "cw": "node ../creator-workspace/packages/platform/cli/bin/cw.mjs",
     "apps:list": "npm run cw -- apps list",
@@ -16,6 +21,13 @@
     "app:test:live": "npm run cw -- test:live",
     "app:deploy": "npm run cw -- workflow deploy",
     "app:deploy:dry-run": "npm run cw -- workflow deploy --dry-run",
+    "demo:resolve": "npm run apps:resolve -- --app demo",
+    "demo:validate": "npm run app:validate -- --app demo",
+    "demo:build": "npm run app:build -- --app demo --env-file .env.preview",
+    "demo:test": "npm run app:test -- --app demo --env-file .env.preview",
+    "demo:test:live": "npm run app:test:live -- --app demo --profile preview --env-file .env.preview",
+    "demo:deploy": "npm run app:deploy -- --app demo --profile preview --env-file .env.preview",
+    "demo:deploy:dry-run": "npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview",
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
   },
@@ -27,6 +39,12 @@
   "creatorWorkspace": {
     "contractVersion": 1,
     "appId": "demo",
-    "workspaces": [{ "path": "../creator-workspace", "repository": "quriospace/creator-workspace", "ref": "main" }]
+    "workspaces": [
+      {
+        "path": "../creator-workspace",
+        "repository": "quriospace/creator-workspace",
+        "ref": "main"
+      }
+    ]
   }
 }
