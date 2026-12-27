@@ -66,7 +66,7 @@ The caller workflow defaults to `permissions: {}`. Each command job grants the r
 
 The caller checkout uses `persist-credentials: false`; source is transferred without the `.git` directory. Creator Workspace is public, so workspace preparation clones it anonymously. Dependency installation uses `--ignore-scripts`.
 
-A GitHub Environment is attached only to **CW command execution**: PR-comment `cw ...` runs use Development, and manual `cw ...` dispatches from `main` use Production. The `npm run ...` execution job never attaches an Environment and never receives deployment secrets, regardless of whether it was started by a PR comment or manual dispatch. Deployment credentials are exposed to the CW execution job only after the selected Environment's protection rules. PR-controlled code running through that privileged CW route can access those credentials; Environment approval is the credential-release boundary, not a sandbox.
+Deployment credentials are exposed to the CW execution job only after the selected Environment's protection rules. PR-controlled code running through that privileged CW route can access those credentials; Environment approval is the credential-release boundary, not a sandbox.
 
 ## Naming conventions
 

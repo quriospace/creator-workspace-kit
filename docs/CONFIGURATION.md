@@ -37,7 +37,7 @@ The reusable workflow maps `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the 
 
 ### Verify the selected Environment
 
-The credentials must exist in this consumer repository, not only in the source Creator Workspace repository. For a PR-comment deployment, the selected Environment is exactly `Development`. Check the target repository's secret and variable names with:
+The credentials must exist in this consumer repository, not only in the source Creator Workspace repository. Check the target repository's Development secret and variable names with:
 
 ```sh
 gh secret list -R quriospace/creator-workspace-kit -e Development
