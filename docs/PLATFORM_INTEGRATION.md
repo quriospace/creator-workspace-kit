@@ -1,8 +1,10 @@
-# Platform integration and security
+# Platform integration
+
+This document covers only how this consumer repository connects to the sibling Creator Workspace checkout and its reusable GitHub workflows. Platform behavior is documented in the sibling repository; do not reproduce it here.
 
 ## Workspace registration
 
-The root `package.json` is the single source of truth for the workspace graph:
+The root `package.json` registers the platform checkout:
 
 ~~~json
 {
@@ -20,54 +22,21 @@ The root `package.json` is the single source of truth for the workspace graph:
 }
 ~~~
 
-The Creator Workspace dependency follows `main` for local workspace setup and GitHub Actions. Do not pin a commit SHA or release version: this workspace uses the current platform CLI, packages and contracts.
-
-For local development, fast-forward the sibling checkout before working:
+The expected local layout is two sibling directories, `creator-workspace` and `creator-workspace-kit`, beneath one parent. Keep the Creator Workspace checkout on `main` and fast-forward it before use:
 
 ~~~sh
 git -C ../creator-workspace switch main
 git -C ../creator-workspace pull --ff-only origin main
 ~~~
 
-GitHub workspace preparation clones public Creator Workspace from `main`. Each workspace retains its own lockfile and `node_modules`; dependencies are installed independently with lifecycle scripts disabled.
+Install each repository independently. Keep each lockfile and `node_modules` in its own repository; do not copy platform packages into this workspace.
 
-## End-user command workflow
+The registration is consumed by Creator Workspace's registry and workspace-preparation packages. See the authoritative [workspace model](../../creator-workspace/docs/WORKSPACES.md) for registration fields, graph traversal, source materialization and dependency preparation.
 
-`.github/workflows/run-command.yml` is kept identical to Creator Workspace `main`. GitHub loads the caller workflow from this repository's default branch, while execution and report publishing are shared from Creator Workspace.
+## GitHub Actions caller integration
 
-It provides the same user-facing behavior:
+`.github/workflows/run-command.yml` is this repository's caller workflow and should remain aligned with Creator Workspace `main`. It invokes the shared `cw` and npm reusable workflows and publishes PR-comment results. Keep repository-specific infrastructure and deployment settings in this repository's GitHub Environments.
 
-- PR comments beginning with `cw ` use the CW command workflow.
-- PR comments beginning with `npm run ` use the npm command workflow.
-- Manual dispatch from `main` accepts either command form.
-- Both command types use the shared report publisher.
-- The same least-privilege job permissions and source-revision resolution apply.
+Do not copy reusable-workflow internals, job sequencing, revision selection, permission rules or credential-boundary explanations here. The single authoritative reference for those details is [Creator Workspace GitHub command workflows](../../creator-workspace/docs/GITHUB_WORKFLOWS.md).
 
-The reusable workflow runs in the caller's context. This repository therefore owns the Development/Production GitHub Environments, protection rules, deployment credentials and generated `GITHUB_TOKEN`.
-
-## Credential boundaries
-
-The command route determines whether deployment credentials are available. Manual dispatch does not itself grant privileges.
-
-| Command | Trigger | GitHub Environment | Deployment credentials |
-| --- | --- | --- | --- |
-| `cw ...` | PR comment | Development | Yes, subject to Environment protection |
-| `cw ...` | Manual dispatch from `main` | Production | Yes, subject to Environment protection |
-| `npm run ...` | PR comment | None | No |
-| `npm run ...` | Manual dispatch from `main` | None | No |
-
-The `cw ...` route is the only route that attaches a GitHub Environment. The `npm run ...` route runs the declared root npm script after workspace preparation and remains unprivileged even during manual dispatch from `main`. Both routes may publish a report; report publishing does not change the execution job's credential boundary.
-
-The caller workflow defaults to `permissions: {}`. Each command job grants the reusable workflow only `contents: read` and `pull-requests: read`. The reusable workflow scopes permissions by job:
-
-- The resolver job has `contents: read` and `pull-requests: read` for PR metadata lookup and source checkout.
-- The execution job has `permissions: {}`. CLI preparation, diagnostics and PR-controlled command execution run only in this job.
-- The caller's publisher job has only `pull-requests: write` to publish the completed report.
-
-The caller checkout uses `persist-credentials: false`; source is transferred without the `.git` directory. Creator Workspace is public, so workspace preparation clones it anonymously. Dependency installation uses `--ignore-scripts`.
-
-Deployment credentials are exposed to the CW execution job only after the selected Environment's protection rules. PR-controlled code running through that privileged CW route can access those credentials; Environment approval is the credential-release boundary, not a sandbox.
-
-## Naming conventions
-
-Workflow-call inputs and composite-action inputs/outputs use kebab-case. Process environment variables use `UPPER_SNAKE_CASE`; JavaScript variables use camelCase. GitHub output references containing hyphens use bracket notation.
+For the variables and secrets this consumer must configure, see [Configuration](CONFIGURATION.md).

@@ -1,11 +1,9 @@
 # Documentation
 
-Use this index to find the authoritative guide for each topic. Keep detailed guidance in its owning document rather than repeating it.
+- [Setup](GETTING_STARTED.md) — sibling checkout, dependency installation and first operations.
+- [Architecture and ownership](ARCHITECTURE.md) — what this workspace owns versus each application's source workspace.
+- [App operations](DEVELOPMENT.md) — consumer scripts, deployment configuration and Identity Hub dependencies.
+- [Configuration and credentials](CONFIGURATION.md) — this repository's environment variables, secrets and local files.
+- [Platform integration](PLATFORM_INTEGRATION.md) — workspace registration and caller-repository integration.
 
-- [Setup](GETTING_STARTED.md) — workspace checkout, dependency installation and first app commands.
-- [Architecture and ownership](ARCHITECTURE.md) — app/platform responsibilities and cross-workspace execution.
-- [App operations](DEVELOPMENT.md) — discovery, contract validation, build, tests, dry-run and deployment.
-- [Configuration and secrets](CONFIGURATION.md) — GitHub Environments, variables, secrets and local environment files.
-- [Platform integration and security](PLATFORM_INTEGRATION.md) — workspace registration, reusable workflow, checkout behavior, permissions and credential boundaries.
-
-The root [README](../README.md) is the project overview and quick start. This index routes readers to topic guides. `PLATFORM_INTEGRATION.md` owns platform and workflow integration details; `CONFIGURATION.md` owns the environment inventory; `DEVELOPMENT.md` owns app operations; `ARCHITECTURE.md` owns responsibility boundaries.
+The root [README](../README.md) is the project overview. [Agent instructions](../AGENTS.md) are the primary entry point for contributors and link to the authoritative Creator Workspace docs and package APIs. Platform architecture, contracts, CLI behavior, operation lifecycle and GitHub workflow mechanics are documented in the sibling [Creator Workspace documentation index](../../creator-workspace/docs/README.md); update those source documents rather than copying their explanations here.

@@ -8,36 +8,38 @@ Keep this repository beside Creator Workspace:
 mkdir -p ~/projects/workspaces
 cd ~/projects/workspaces
 git clone https://github.com/quriospace/creator-workspace.git
-git clone <your-repository-url> <your-repository-directory>
-cd <your-repository-directory>
+git clone <your-repository-url> creator-workspace-kit
+cd creator-workspace-kit
 ~~~
 
-The root `package.json` registers Creator Workspace on `main`. Keep the sibling checkout on that branch and fast-forward it before working.
+The root `package.json` registers the sibling checkout at `../creator-workspace` on `main`. Keep it on that branch and fast-forward it before working.
 
 ## Install dependencies
 
-Each workspace owns its dependency graph and lockfile:
+Each repository has its own dependency graph and lockfile:
 
 ~~~sh
 cd ../creator-workspace
 git switch main
 git pull --ff-only origin main
 npm ci
-cd ../<your-repository-directory>
+cd ../creator-workspace-kit
 npm ci
 ~~~
 
-Use `npm install` only when intentionally updating this repository's lockfile, then commit both `package.json` and `package-lock.json`. Normal local and GitHub workflow installs use `npm ci`. The consumer lockfile records its local provider link relative to the sibling workspace; the registered workspace is prepared before CI installation so the same path exists there. Do not copy platform packages into this repository or combine lockfiles.
+Use `npm install` only when intentionally changing this repository's lockfile, and commit the manifest and lockfile together. Do not copy platform packages here or combine lockfiles.
 
-## Configure GitHub
+For the platform's workspace discovery and preparation behavior, see [Creator Workspace's workspace model](../../creator-workspace/docs/WORKSPACES.md).
 
-Create GitHub Environments named exactly `Development` and `Production`. Add the values listed in [Configuration](CONFIGURATION.md) to both environments, using separate resources and credentials. Configure Production reviewers according to your deployment policy.
+## Configure deployment environments
 
-Creator Workspace is public and is checked out anonymously from `main`.
+Create GitHub Environments named exactly `Development` and `Production`. Add the consumer-specific variables and secrets listed in [Configuration](CONFIGURATION.md) to both, using separate resources and credentials. Configure Production reviewers according to your deployment policy.
+
+Creator Workspace is public and the registered sibling checkout is fetched from `main`.
 
 ## First app operations
 
-Copy `.env.sample` to `.env.preview` and replace every placeholder. The disposable `demo` app is a working reference; its shortcuts use `.env.preview` and the Preview profile:
+Copy `.env.sample` to `.env.preview` and replace every placeholder. The disposable demo shortcuts use that file and the Preview profile:
 
 ~~~sh
 npm run apps:list
@@ -48,26 +50,7 @@ npm run demo:validate
 npm run demo:test
 npm run demo:build
 npm run demo:deploy:dry-run
-~~~
-
-When the dry-run is ready and the account is configured, deploy it:
-
-~~~sh
 npm run demo:deploy
 ~~~
 
-Copy the demo app's structure and adapt its manifest, capabilities, provider dependencies, build and test declarations to your product. The demo can be removed when it is no longer useful.
-
-See [App operations](DEVELOPMENT.md) for the full command reference.
-
-## Preview and Production
-
-Open a pull request and comment with a command:
-
-~~~text
-cw workflow deploy --app demo --profile preview
-~~~
-
-PR comments use Development. After review and merge, open **Actions → Run command → Run workflow** on `main` and dispatch the command for Production. Manual dispatch is restricted to `main`.
-
-The workflow checks out the exact caller revision and each registered workspace, installs dependencies independently, and runs the platform CLI from this repository's root. See [Platform integration](PLATFORM_INTEGRATION.md) for checkout and security details.
+Use the demo to confirm your account and domain configuration, then adapt it for your own app or remove it. See [App operations](DEVELOPMENT.md) for the consumer script examples and [Configuration](CONFIGURATION.md) for required values.

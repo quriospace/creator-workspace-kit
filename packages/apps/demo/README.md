@@ -1,12 +1,12 @@
 # Demo app
 
-This is a disposable, working reference app for this workspace. Deploy it to confirm that app discovery, contract validation, build, tests, provider configuration and deployment work with your own infrastructure. It is not intended to become your permanent product app; replace it or delete it whenever you are ready.
+A disposable demo Worker for verifying this consumer workspace's app setup against your own infrastructure.
 
-- `site/` contains static assets copied to `dist/` during build.
-- `worker/index.mjs` serves the static asset binding and exposes a no-store `GET /health` endpoint.
+- `site/` contains the static page copied into the build output.
+- `worker/index.mjs` serves the static assets and exposes `GET /health` for deployment verification.
 - `wrangler.preview.jsonc` and `wrangler.jsonc` define separate Preview and Production Worker names.
-- `creatorWorkspaceApp` in `package.json` declares the app contract, build, local/live tests, deployment profiles and provider requirements.
+- The app manifest and scripts are declared in this package's `package.json`.
 
-From the workspace root, use `npm run demo:*` shortcuts to resolve, validate, build, test, dry-run and deploy this app. They select the Preview profile and explicitly load `.env.preview`; copy `.env.sample` to that file and configure your own resources first.
+From the workspace root, the `demo:*` scripts resolve, validate, build, test and deploy this app. They select Preview and load `.env.preview`; copy `.env.sample` to that file and configure your own account first.
 
-Use this manifest and folder structure as a reference when creating an app for your use case. Keep each real app's behavior and lifecycle declarations with its source.
+Use this app to check the setup, then adapt it for your product or delete it. It is not a required dependency of the consumer workspace.

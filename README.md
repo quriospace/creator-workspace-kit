@@ -1,14 +1,14 @@
-# Creator Workspace
+# Consumer workspace
 
-An independently operated workspace for discovering, building, testing and deploying applications across a registered workspace graph.
+An independently operated workspace for discovering, building, testing and deploying applications across its registered workspace graph.
 
-This repository owns its application source, infrastructure targets, configuration and deployment credentials. Creator Workspace provides the shared application platform. Apps maintained in other registered workspaces can be deployed to infrastructure owned by this repository.
+This repository owns its application source, infrastructure targets, configuration and deployment credentials. Creator Workspace supplies the shared platform. Apps maintained in other registered workspaces can be deployed to infrastructure owned here.
 
 ## Get started
 
-The repository includes a disposable demo app. Use it to inspect the application contract, provider declaration, build, tests and deployment configuration. Deploy it to verify your setup, then replace it with your own apps or remove it.
+Keep this repository beside a checkout of Creator Workspace at `../creator-workspace`. See [Workspace setup](docs/GETTING_STARTED.md).
 
-Copy `.env.sample` to `.env.preview` and replace the placeholders. The demo shortcuts below use that file explicitly:
+The disposable demo app is a reference for trying the setup with your own infrastructure. Copy `.env.sample` to `.env.preview`, replace the placeholders, then run:
 
 ~~~sh
 npm ci
@@ -23,35 +23,14 @@ npm run demo:deploy:dry-run
 npm run demo:deploy
 ~~~
 
-The demo shortcuts select the Preview profile and `.env.preview`. Use the general `app:*` scripts to operate any app by ID.
+The demo shortcuts use the Preview profile and `.env.preview`. Use the general `app:*` scripts to operate any app by ID; see [App operations](docs/DEVELOPMENT.md).
 
-## Operate apps from registered workspaces
+## Ownership and configuration
 
-The same root commands work with apps owned by Creator Workspace or another registered workspace:
+Application source, manifests, dependencies, tests and migrations stay with the owning app. This repository supplies the infrastructure and credentials used to operate selected apps. See [Architecture](docs/ARCHITECTURE.md) and [Configuration](docs/CONFIGURATION.md).
 
-~~~sh
-npm run apps:resolve -- --app identity-hub
-npm run app:build -- --app identity-hub
-npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
-~~~
-
-Application source, manifests, dependencies, tests, providers and migrations remain with the owning app. This workspace supplies the infrastructure and credentials used to operate it.
-
-Applications using shared identity require Identity Hub to be deployed and configured first. See [Configuration](docs/CONFIGURATION.md) and [Development](docs/DEVELOPMENT.md).
-
-## Workspace setup
-
-Place this repository beside a checkout of Creator Workspace, keep that checkout on `main`, and install dependencies independently in each repository. See [Setup](docs/GETTING_STARTED.md).
-
-## GitHub command workflow
-
-This repository uses the shared command workflows. See [Platform integration and security](docs/PLATFORM_INTEGRATION.md#credential-boundaries) for command routing, Environment selection and credential boundaries.
+Applications using shared identity require Identity Hub to be deployed and configured first.
 
 ## Documentation
 
-- [Setup](docs/GETTING_STARTED.md)
-- [Architecture and ownership](docs/ARCHITECTURE.md)
-- [Configuration and secrets](docs/CONFIGURATION.md)
-- [App operations](docs/DEVELOPMENT.md)
-- [Platform integration and security](docs/PLATFORM_INTEGRATION.md)
+Start with [Agent instructions](AGENTS.md) or the [documentation index](docs/README.md).
