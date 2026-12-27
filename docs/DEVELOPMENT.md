@@ -2,15 +2,15 @@
 
 Run commands from this repository root. These scripts are the consumer-facing interface for operating any app discovered in this workspace or a registered workspace. Pass options after `--`.
 
-## Full validation
+## Workspace validation
 
-Run the complete non-deployment integrity sequence locally:
+Run the complete non-deployment workspace integrity sequence locally:
 
 ~~~sh
-npm run validate:full
+npm run validate:workspace
 ~~~
 
-The same command can be posted as one PR comment. Its dedicated workflow checks out the exact PR head, prepares the registered Creator Workspace checkout, installs dependencies, runs this script sequentially and publishes one consolidated result. It includes workspace tests/build, app discovery, demo resolution/package validation/tests/build, and resolution of the registered Identity Hub and Idea Garden apps. It does not deploy apps or run live tests against deployed infrastructure.
+The same command can be posted as one PR comment. The generic npm command workflow checks out the exact PR head, prepares the registered workspace graph, installs from the root lockfile with `npm ci`, runs this declared script and publishes one consolidated result. The script includes workspace tests/build, app discovery, demo resolution/package validation/tests/build, and resolution of the registered Identity Hub and Idea Garden apps. It does not deploy apps or run live tests against deployed infrastructure. No workflow changes are needed when the script's checks change.
 
 ## Demo app shortcuts
 

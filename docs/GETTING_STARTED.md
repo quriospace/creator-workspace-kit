@@ -24,10 +24,10 @@ git switch main
 git pull --ff-only origin main
 npm ci
 cd ../<your-repository-directory>
-npm install
+npm ci
 ~~~
 
-Do not copy platform packages into this repository or combine lockfiles.
+Use `npm install` only when intentionally updating this repository's lockfile, then commit both `package.json` and `package-lock.json`. Normal local and GitHub workflow installs use `npm ci`. The consumer lockfile records its local provider link relative to the sibling workspace; the registered workspace is prepared before CI installation so the same path exists there. Do not copy platform packages into this repository or combine lockfiles.
 
 ## Configure GitHub
 

@@ -10,106 +10,6 @@ on:
         type: string
 permissions: {}
 jobs:
-  validate-full-resolve:
-    if: ${{ (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.body == 'npm run validate:full') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.command == 'npm run validate:full') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      sha: ${{ steps.target.outputs.sha }}
-      repository-name: ${{ steps.target.outputs['repository-name'] }}
-    steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - id: target
-        uses: quriospace/creator-workspace/.github/actions/resolve-command@main
-        with:
-          command: ${{ github.event_name == 'issue_comment' && github.event.comment.body || inputs.command }}
-          event-name: ${{ github.event_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          pr-number: ${{ github.event_name == 'issue_comment' && github.event.issue.number || 0 }}
-          comment-author-association: ${{ github.event.comment.author_association || '' }}
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.target.outputs.sha }}
-          path: workspace-source
-          persist-credentials: false
-      - uses: actions/upload-artifact@v4
-        with:
-          name: validate-full-source-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            workspace-source/
-            !workspace-source/.git/**
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-  validate-full-execute:
-    needs: validate-full-resolve
-    runs-on: ubuntu-latest
-    concurrency:
-      group: ${{ github.event.issue.number || github.ref }}
-      cancel-in-progress: false
-    permissions: {}
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: validate-full-source-${{ github.run_id }}-${{ github.run_attempt }}
-          path: workspaces/${{ needs.validate-full-resolve.outputs['repository-name'] }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - id: workspaces
-        uses: quriospace/creator-workspace/.github/actions/prepare-workspaces@main
-        with:
-          primary: workspaces/${{ needs.validate-full-resolve.outputs['repository-name'] }}
-      - name: Run full validation
-        id: execute
-        uses: quriospace/creator-workspace/.github/actions/run-npm-command@main
-        with:
-          command: validate:full
-          working-directory: ${{ steps.workspaces.outputs.primary }}
-          sha: ${{ needs.validate-full-resolve.outputs.sha }}
-          report-file: ${{ runner.temp }}/npm-command-data.json
-      - name: Create validation report
-        if: always()
-        uses: quriospace/creator-workspace/.github/actions/create-report@main
-        with:
-          report-type: npm
-          report-file: ${{ runner.temp }}/npm-command-report.json
-          sha: ${{ needs.validate-full-resolve.outputs.sha }}
-          workflow-run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          input-report-file: ${{ runner.temp }}/npm-command-data.json
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: validate-full-report-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/npm-command-report.json
-          if-no-files-found: warn
-          retention-days: 1
-  validate-full-publish:
-    needs: [validate-full-resolve, validate-full-execute]
-    if: ${{ always() && needs.validate-full-resolve.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: validate-full-report-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}
-      - uses: quriospace/creator-workspace/.github/actions/publish-report@main
-        with:
-          report-file: ${{ runner.temp }}/npm-command-report.json
-          sha: ${{ needs.validate-full-resolve.outputs.sha }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          pr-number: ${{ github.event_name == 'issue_comment' && github.event.issue.number || '' }}
-          command: npm run validate:full
   cw-comment:
     if: ${{ github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, 'cw ') }}
     permissions:
@@ -122,7 +22,7 @@ jobs:
       pr-number: ${{ github.event.issue.number }}
       comment-author-association: ${{ github.event.comment.author_association || '' }}
   npm-comment:
-    if: ${{ github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, 'npm run ') && github.event.comment.body != 'npm run validate:full' }}
+    if: ${{ github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, 'npm run ') }}
     permissions:
       contents: read
       pull-requests: read
@@ -142,7 +42,7 @@ jobs:
       command: ${{ inputs.command }}
       event-name: ${{ github.event_name }}
   npm-manual:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && startsWith(inputs.command, 'npm run ') && inputs.command != 'npm run validate:full' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && startsWith(inputs.command, 'npm run ') }}
     permissions:
       contents: read
       pull-requests: read
@@ -177,7 +77,7 @@ jobs:
           command: ${{ github.event.comment.body }}
   npm-publish:
     needs: npm-comment
-    if: ${{ always() && github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, 'npm run ') && github.event.comment.body != 'npm run validate:full' }}
+    if: ${{ always() && github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, 'npm run ') }}
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

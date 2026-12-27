@@ -29,9 +29,9 @@
     "demo:deploy:dry-run": "npm run app:deploy:dry-run -- --app demo --profile preview --env-file .env.preview",
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "validate:full": "node scripts/validate-full.mjs",
     "identity:deploy": "npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview",
-    "identity:deploy:dry-run": "npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview"
+    "identity:deploy:dry-run": "npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview",
+    "validate:workspace": "node scripts/validate.mjs"
   },
   "overrides": {
     "@creator-workspace/platform-contracts": "file:../../../../creator-workspace/packages/platform/contracts",
