@@ -6,12 +6,12 @@ Keep Creator Workspace checked out on `main` in the sibling `../creator-workspac
 
 ```sh
 cd ../creator-workspace && git switch main && git pull --ff-only origin main && npm ci
-cd ../creator-workspace-kit && npm install
+cd ../<your-repository-directory> && npm install
 ```
 
 ## Discover and operate applications
 
-Run commands from the consumer workspace root. The CLI discovers applications in this repository and all registered workspaces:
+Run commands from this repository root. The CLI discovers applications here and in all registered workspaces:
 
 ```sh
 npm run cw -- apps list
@@ -23,11 +23,11 @@ npm run cw -- workflow deploy --app identity-hub --profile preview --env-file .e
 npm run cw -- workflow deploy --app idea-garden --profile preview --env-file .env.preview
 ```
 
-The selected app keeps its own source, dependencies, manifest, build/test lifecycle, deployment profiles and migration declarations. The consumer workspace supplies credentials and environment configuration. This allows you to deploy applications maintained by Creator Workspace into your own Cloudflare account without transferring source ownership.
+The selected application keeps its own source, dependencies, manifest, build/test lifecycle, deployment profiles and migration declarations. This repository supplies credentials and environment configuration. Applications maintained by Creator Workspace can therefore be deployed into this repository's Cloudflare account without transferring source ownership.
 
 ## Platform command reference
 
-The kit exposes the shared CLI without requiring you to run commands from the Creator Workspace repository:
+The shared CLI is available from this repository root:
 
 | Command | Purpose |
 | --- | --- |
@@ -46,25 +46,25 @@ The kit exposes the shared CLI without requiring you to run commands from the Cr
 | `cw diagnostics verify` | Verify the current workspace diagnostics. |
 | `cw workspaces prepare` | Materialize and install the registered workspace graph. |
 
-Prefix commands with `npm run cw --` when running them through this repository's npm script. The root package also provides the same `cw:*` convenience aliases as Creator Workspace. Add `--json` where supported for machine-readable output. The selected app's manifest determines which tests, build steps, provider and migrations are available.
+Prefix commands with `npm run cw --` when running them through this repository's npm script. The root package also provides the `cw:*` convenience aliases. Add `--json` where supported for machine-readable output. The selected app's manifest determines which tests, build steps, providers and migrations are available.
 
-## Identity-dependent application setup
+## Identity-dependent applications
 
-For the reference Idea Garden application, deploy Identity Hub before deploying Idea Garden:
+For Idea Garden, deploy Identity Hub before deploying Idea Garden:
 
-1. Configure your own Cloudflare account, Supabase project, Identity Hub domain and secrets (see [Configuration](CONFIGURATION.md)).
+1. Configure your Cloudflare account, Supabase project, Identity Hub domain and secrets (see [Configuration](CONFIGURATION.md)).
 2. Deploy `identity-hub` to your Preview environment.
-3. Configure the consumer app origin in `IDENTITY_ALLOWED_APP_ORIGINS` and the shared cookie parent domain. Configure the Identity Hub URL and host used by the app.
+3. Configure the application origin in `IDENTITY_ALLOWED_APP_ORIGINS` and the shared cookie parent domain. Configure the Identity Hub URL and host used by the application.
 4. Configure the Idea Garden Wrangler Service Binding to target your deployed Identity Hub Worker. Confirm the Worker name matches the Identity Hub Preview/Production name in your account.
-5. Deploy and verify `idea-garden`. Run its explicit migration plan/apply operations against your own database when required by the application.
+5. Deploy and verify `idea-garden`. Run its explicit migration plan/apply operations against your database when required.
 
-The app's own README and manifest describe its exact capabilities and runtime bindings. The consumer workspace owns the external accounts, secrets, domains, database and deployed resources.
+The selected application's README and manifest describe its capabilities and runtime bindings. This repository owns the external accounts, secrets, domains, database and deployed resources.
 
 ## GitHub command workflow
 
-The kit carries the same `.github/workflows/run-command.yml` workflow as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the same reusable execution and report-publishing workflows. PR comments use Development; manual dispatch is restricted to `main` and uses Production. Since the reusable workflow runs in the caller's context, the selected Environment and deployment credentials belong to this repository.
+This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows. PR comments use Development; manual dispatch is restricted to `main` and uses Production. The reusable workflow runs in the caller's context, so the selected Environment and deployment credentials belong to this repository.
 
-Keep this caller workflow synchronized with Creator Workspace's version rather than introducing a kit-specific command path.
+Keep the caller workflow synchronized with Creator Workspace rather than introducing a separate command path.
 
 ## Deployment lifecycle
 
@@ -75,7 +75,7 @@ verify:  application live tests
 all:     prepare -> deploy -> verify
 ```
 
-Dry-run does not upload a Worker or write secrets. Migrations are explicit plan/apply operations; they are not run by build, deploy, preview deployment or application startup. Use the selected app's declared migration provider and profile.
+Dry-run does not upload a Worker or write secrets. Migrations are explicit plan/apply operations; they are not run by build, deploy, Preview deployment or application startup. Use the selected app's declared migration provider and profile.
 
 ## Troubleshooting
 
