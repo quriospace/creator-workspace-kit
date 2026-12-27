@@ -15,7 +15,7 @@ const commands = [
 for (const [index, step] of commands.entries()) {
   const { type, label, command, args } = step;
   const commandLine = [command, ...args].join(" ");
-  process.stdout.write(`\n[ ${index + 1}/${commands.length} ] [${type.toUpperCase()}] ${label}\n`);
+  process.stdout.write(`\n[${index + 1}/${commands.length}] [${type.toUpperCase()}] ${label}\n`);
   process.stdout.write(`$ ${commandLine}\n\n`);
 
   const result = spawnSync(command, args, {
