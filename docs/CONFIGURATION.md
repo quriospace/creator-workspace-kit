@@ -45,7 +45,7 @@ Identity Hub's Supabase Auth CAPTCHA configuration and applications' Turnstile a
 
 ## Build-time and live-test configuration
 
-`APP_CONFIG_*` values are public build-time configuration and are embedded in browser assets. They must never contain secrets. The Identity Hub starter values are shown in `.env.sample`; change them to match your own URLs and Supabase project.
+`APP_CONFIG_*` values are public build-time configuration and are embedded in browser assets. They must never contain secrets. Example Identity Hub values are shown in `.env.sample`; change them to match your own URLs and Supabase project.
 
 For local direct live tests, set `IDENTITY_HUB_APP_BASE_URL` or `IDEA_GARDEN_APP_BASE_URL` (the app ID uppercased with hyphens replaced by underscores, followed by `_APP_BASE_URL`). The generic `APP_BASE_URL`, when set, takes precedence. The normal `cw workflow deploy` lifecycle passes the URL returned by deployment to live verification automatically.
 
