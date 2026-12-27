@@ -58,6 +58,9 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.match(validation, /Demo package validation/);
   assert.match(validation, /Registered Identity Hub resolution/);
   assert.match(validation, /Registered Idea Garden resolution/);
+  assert.match(validation, /\[\$\{index \+ 1\}\/\$\{commands\.length\}\] \[\$\{type\.toUpperCase\(\)\}\]/);
+  assert.equal((validation.match(/\["run", "cw", "--"/g) ?? []).length, 7);
+  assert.doesNotMatch(validation, /\["run", "(?:apps:list|apps:resolve|demo:resolve|app:|demo:)/);
   assert.match(appIgnore, /^\.creator-workspace\/$/m);
   assert.match(appIgnore, /^dist\/$/m);
 });

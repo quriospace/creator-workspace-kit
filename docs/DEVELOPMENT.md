@@ -10,7 +10,7 @@ Run the complete non-deployment workspace integrity sequence locally:
 npm run validate:workspace
 ~~~
 
-The same command can be posted as one PR comment. The generic npm command workflow checks out the exact PR head, prepares the registered workspace graph, installs from the root lockfile with `npm ci`, runs this declared script and publishes one consolidated result. The script includes workspace tests/build, app discovery, demo resolution/package validation/tests/build, and resolution of the registered Identity Hub and Idea Garden apps. It does not deploy apps or run live tests against deployed infrastructure. No workflow changes are needed when the script's checks change.
+The same command can be posted as one PR comment. The generic npm command workflow checks out the exact PR head, prepares the registered workspace graph, installs from the root lockfile with `npm ci`, runs this declared script and publishes one consolidated result. The script runs workspace tests/build through npm, then invokes each Creator Workspace operation directly through `npm run cw`: app discovery, demo resolution/package validation/tests/build, and resolution of the registered Identity Hub and Idea Garden apps. Output labels distinguish standard npm lifecycle steps from direct Creator Workspace CLI steps and show each command before it runs. It does not deploy apps or run live tests against deployed infrastructure. No workflow changes are needed when the script's checks change.
 
 ## Demo app shortcuts
 
@@ -50,7 +50,7 @@ npm run apps:resolve -- --app idea-garden
 
 ## Build and test
 
-~~~sh
+~~~
 npm run app:build -- --app identity-hub
 npm run app:test -- --app identity-hub
 npm run app:test:live -- --app identity-hub --profile preview --env-file .env.preview
@@ -60,7 +60,7 @@ The selected app's manifest determines its build command, local tests, live test
 
 ## Dry-run and deploy
 
-~~~sh
+~~~
 npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
 npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
 ~~~
@@ -69,7 +69,7 @@ The dry-run executes preparation, tests, build and provider preflight checks. It
 
 The same commands can target apps maintained elsewhere:
 
-~~~sh
+~~~
 npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
 ~~~
 
@@ -99,7 +99,7 @@ Add the app under `packages/apps/<app-id>`, give it a unique ID, and declare the
 
 ## GitHub command workflow
 
-This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows. The exact `npm run validate:full` command uses a dedicated route that prepares registered workspaces before invoking the declared npm script. PR comments use Development; manual dispatch is restricted to `main` and uses Production. The full validation route does not expose deployment credentials.
+This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows. The generic `npm run` route executes the declared npm script after registered workspace preparation; `npm run validate:workspace` therefore needs no dedicated workflow route. PR comments use the caller repository's Development Environment; manual dispatch is restricted to `main` and uses Production.
 
 ## Troubleshooting
 
