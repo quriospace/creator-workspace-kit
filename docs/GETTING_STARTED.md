@@ -48,10 +48,11 @@ From the kit repository root:
 ```sh
 npm test
 npm run build
-npm run format:check
 npm run cw -- apps list
 npm run cw -- test --app my-product
 ```
+
+The root also provides Creator Workspace's `cw:*` convenience scripts, for example `npm run cw:apps` and `npm run cw:workflow -- deploy --app my-product`.
 
 ## 6. Preview and Production
 
@@ -61,6 +62,6 @@ Open a pull request and add a comment:
 cw workflow deploy --app my-product
 ```
 
-PR comments use Development. After review and merge, open **Actions → Run cw command → Run workflow** on `main` and dispatch the same command for Production. Manual dispatch is restricted to `main`; dispatching from another branch does not run the command.
+PR comments use Development. After review and merge, open **Actions → Run command → Run workflow** on `main` and dispatch the same command for Production. Manual dispatch is restricted to `main`; dispatching from another branch does not run the command.
 
 The workflow checks out the exact caller revision and each registered workspace, installs dependencies independently, and runs the platform CLI from this repository's root. See [Platform integration](PLATFORM_INTEGRATION.md) for checkout and security details.

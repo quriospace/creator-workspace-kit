@@ -38,14 +38,14 @@ For the reference Idea Garden application, deploy Identity Hub first and configu
 3. Install dependencies independently in each workspace (see [Getting started](docs/GETTING_STARTED.md)).
 4. Initialize the starter with `npm run init -- --id my-product --name "My Product"`.
 5. Configure your own Cloudflare, Supabase, Identity Hub and other required resources (see [Configuration](docs/CONFIGURATION.md)).
-6. Run `npm test`, `npm run build` and `npm run format:check`.
+6. Run `npm test` and `npm run build`.
 7. Open a PR and comment `cw test --app my-product`.
 8. Deploy Preview with `cw workflow deploy --app my-product`.
 9. After review and merge, dispatch the command from `main` for Production.
 
 ## GitHub execution
 
-The kit workflow owns PR-comment/manual-dispatch triggers, GitHub Environments and a thin result-publishing adapter. It calls Creator Workspace's reusable execution workflow. That workflow checks out the exact caller revision and registered workspaces, installs dependencies independently, and runs the CLI from the caller workspace. The selected app's source can live in any registered workspace; deployment credentials always come from the calling repository's Environment.
+The kit uses the same `.github/workflows/run-command.yml` end-user workflow as Creator Workspace: PR comments and manual dispatch route both `cw` and `npm run` commands to the same reusable execution/reporting workflows. It runs in the caller repository, so GitHub Environments and deployment credentials belong to the kit owner even when the selected app source is in Creator Workspace.
 
 Start with the [documentation index](docs/README.md):
 

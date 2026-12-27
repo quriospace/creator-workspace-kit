@@ -31,23 +31,23 @@ git -C ../creator-workspace pull --ff-only origin main
 
 The workspace preparation action clones public Creator Workspace from `main` for GitHub runs. Each workspace retains its own lockfile and `node_modules`; dependencies are installed independently with lifecycle scripts disabled.
 
-## Reusable workflow and report publishing
+## End-user command workflow
 
-The kit workflow owns the PR-comment/manual-dispatch triggers and a small result-publishing job. It calls the shared execution workflow:
+The kit carries the same `.github/workflows/run-command.yml` file as Creator Workspace `main`. This is intentional: GitHub loads the caller workflow from the consumer repository's default branch, while the reusable execution and reporting implementation is shared from Creator Workspace.
 
-```yaml
-uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@main
-```
+Keep the caller workflow in sync with Creator Workspace. It exposes the same user-facing behavior:
 
-GitHub loads the reusable workflow and its composite actions directly from Creator Workspace `main`. No separate checkout is performed just to run orchestration scripts. The runtime workspace checkout under `workspaces/creator-workspace` is still required because it supplies the CLI and platform packages; it follows the same `main` branch.
+- PR comments beginning with `cw ` use the CW command workflow.
+- PR comments beginning with `npm run ` use the npm command workflow.
+- Manual dispatch from `main` accepts either command form.
+- Both command types use the same shared report publisher.
+- The same least-privilege job permissions and source-revision resolution apply.
 
-The reusable workflow resolves the exact caller PR head in a minimal-permission job, checks it out with `persist-credentials: false`, and transfers the source as a short-lived artifact. A separate execution job consumes the artifact, traverses `creatorWorkspace.workspaces`, and checks out registered public workspaces. Dependencies are installed independently in each workspace. It creates the command report and transfers it as an artifact; the kit's publisher job downloads that report and invokes Creator Workspace's shared `publish-report` action. Report generation and publication logic are not duplicated in the kit.
-
-The reusable workflow runs in the caller's workflow run. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`.
+The reusable workflow runs in the caller's context. Therefore the kit repository owns the Development/Production GitHub Environments, their protection rules, deployment credentials and generated `GITHUB_TOKEN`.
 
 ## Credential boundaries
 
-The caller workflow defaults to `permissions: {}`. The command job grants the reusable workflow only `contents: read` and `pull-requests: read`. The reusable workflow scopes permissions by job:
+The caller workflow defaults to `permissions: {}`. Each command job grants the reusable workflow only `contents: read` and `pull-requests: read`. The reusable workflow scopes permissions by job:
 
 - The resolver job has `contents: read` and `pull-requests: read` for PR metadata lookup and source checkout.
 - The execution job has `permissions: {}`. Its `github.token` context has no repository permissions. CLI preparation, diagnostics and PR-controlled command execution run only in this job.

@@ -46,7 +46,7 @@ The kit exposes the shared CLI without requiring you to run commands from the Cr
 | `cw diagnostics verify` | Verify the current workspace diagnostics. |
 | `cw workspaces prepare` | Materialize and install the registered workspace graph. |
 
-Prefix commands with `npm run cw --` when running them through this repository's npm script. Add `--json` where supported for machine-readable output. The selected app's manifest determines which tests, build steps, provider and migrations are available.
+Prefix commands with `npm run cw --` when running them through this repository's npm script. The root package also provides the same `cw:*` convenience aliases as Creator Workspace. Add `--json` where supported for machine-readable output. The selected app's manifest determines which tests, build steps, provider and migrations are available.
 
 ## Identity-dependent application setup
 
@@ -62,7 +62,9 @@ The app's own README and manifest describe its exact capabilities and runtime bi
 
 ## GitHub command workflow
 
-The kit's workflow is a thin caller of Creator Workspace's reusable command workflow. PR comments run the exact PR head in Development. Manual dispatch is accepted only from `main` and uses Production. The reusable workflow checks out the caller and registered workspaces, installs dependencies independently, then runs the CLI from the caller workspace. The selected GitHub Environment belongs to this repository, so deployment credentials target your account even for apps sourced from Creator Workspace.
+The kit carries the same `.github/workflows/run-command.yml` workflow as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the same reusable execution and report-publishing workflows. PR comments use Development; manual dispatch is restricted to `main` and uses Production. Since the reusable workflow runs in the caller's context, the selected Environment and deployment credentials belong to this repository.
+
+Keep this caller workflow synchronized with Creator Workspace's version rather than introducing a kit-specific command path.
 
 ## Deployment lifecycle
 

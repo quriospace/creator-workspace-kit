@@ -8,17 +8,22 @@
     "node": ">=22.0.0",
     "npm": ">=10.0.0"
   },
-  "workspaces": ["packages/apps/*"],
+  "workspaces": [
+    "packages/apps/*"
+  ],
   "scripts": {
     "init": "node scripts/init.mjs",
     "cw": "node ../creator-workspace/packages/platform/cli/bin/cw.mjs",
+    "cw:apps": "npm run cw -- apps",
+    "cw:validate": "npm run cw -- validate packages",
+    "cw:build": "npm run cw -- build",
+    "cw:test": "npm run cw -- test",
+    "cw:test:live": "npm run cw -- test:live",
+    "cw:deploy": "npm run cw -- deploy",
+    "cw:migrate": "npm run cw -- migrate",
+    "cw:workflow": "npm run cw -- workflow",
     "test": "npm test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
-  "devDependencies": {
-    "prettier": "^3.6.2"
+    "build": "npm run build --workspaces --if-present"
   },
   "overrides": {
     "@creator-workspace/platform-contracts": "file:../creator-workspace/packages/platform/contracts",

@@ -22,7 +22,8 @@ The kit root `package.json` registers Creator Workspace using a relative path, r
 | CLI, registry, contracts, workspace discovery and generic operations | Creator Workspace platform |
 | Deployment, migration and runtime provider implementations | Creator Workspace platform |
 | Application infrastructure, credentials, domains and deployment targets | Executing consumer workspace |
-| PR-comment/manual-dispatch triggers, GitHub Environments and result publishing adapter | Executing consumer workspace |
+| GitHub Environments and deployment credentials | Executing consumer workspace |
+| End-user command workflow and reusable execution/reporting implementation | Creator Workspace (the consumer carries the same caller workflow) |
 
 A workspace owns its source; it does not have to own the infrastructure where that source is deployed. The consumer workspace supplies the deployment account and application configuration for every selected app in its registered workspace graph.
 
@@ -50,4 +51,4 @@ For the reference Idea Garden application, deploy and configure Identity Hub fir
 
 ## GitHub Actions ownership
 
-This repository owns its PR-comment/manual-dispatch triggers, GitHub Environments, deployment credentials and thin result-publishing adapter. Creator Workspace owns the reusable workflow, composite actions, command execution and report generation. The reusable workflow runs in the caller's workflow context, so the caller's Cloudflare/Supabase configuration and GitHub Environments govern deployments—even when the selected application source is in another repository.
+The kit includes the same end-user `run-command.yml` workflow as Creator Workspace. That workflow routes `cw` and `npm run` commands to Creator Workspace's reusable command workflows and shared report publisher. GitHub executes the reusable workflow in the caller's context, so the kit's Development/Production Environments, deployment credentials and generated `GITHUB_TOKEN` govern the run—even when the selected application source is in another repository.

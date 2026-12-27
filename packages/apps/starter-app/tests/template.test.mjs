@@ -5,12 +5,12 @@ import test from "node:test";
 const root = new URL("../../../../", import.meta.url);
 const workspace = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
 const app = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
-const workflow = await readFile(new URL(".github/workflows/cw-command.yml", root), "utf8");
+const workflow = await readFile(new URL(".github/workflows/run-command.yml", root), "utf8");
 const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
 
-test("root package registers Creator Workspace main and reusable workflow main", () => {
+test("root package registers Creator Workspace main and mirrors its end-user workflow", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
   assert.equal(workspace.creatorWorkspace.appId, app.creatorWorkspaceApp.id);
   assert.deepEqual(workspace.workspaces, ["packages/apps/*"]);
@@ -31,10 +31,16 @@ test("root package registers Creator Workspace main and reusable workflow main",
     "file:../creator-workspace/packages/providers/cloudflare-deployment",
   );
   assert.match(workflow, /run-cw-command\.yml@main/);
+  assert.match(workflow, /run-npm-command\.yml@main/);
   assert.match(workflow, /publish-report@main/);
+  assert.match(workflow, /startsWith\(github\.event\.comment\.body, 'cw '\)/);
+  assert.match(workflow, /startsWith\(github\.event\.comment\.body, 'npm run '\)/);
   assert.match(workflow, /pull-requests: read/);
   assert.match(workflow, /pull-requests: write/);
-  assert.doesNotMatch(workflow, /\/cw /);
+  assert.match(workflow, /workflow_dispatch/);
+  assert.doesNotMatch(workflow, /permissions:\s*write-all/);
+  assert.equal(workspace.devDependencies?.prettier, undefined);
+  assert.equal(workspace.scripts["format:check"], undefined);
 });
 
 test("consumer configuration covers cross-workspace identity and deployment capabilities", () => {
