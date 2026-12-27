@@ -40,7 +40,7 @@ npm run identity:deploy:dry-run
 npm run identity:deploy
 ~~~
 
-Deploy Identity Hub before apps that depend on its shared session.
+For Idea Garden, deploy Identity Hub before deploying Idea Garden.
 
 ## Discover and operate registered apps
 

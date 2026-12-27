@@ -1,6 +1,6 @@
 # Consumer workspace
 
-An independently operated workspace for discovering, building, testing and deploying applications across its registered workspace graph.
+An independently operated workspace for discovering applications across a registered workspace graph, then building, testing and deploying them.
 
 This repository owns its application source, infrastructure targets, configuration and deployment credentials. Creator Workspace supplies the shared platform. Apps maintained in other registered workspaces can be deployed to infrastructure owned here.
 
@@ -23,7 +23,14 @@ npm run demo:deploy:dry-run
 npm run demo:deploy
 ~~~
 
-The demo shortcuts use the Preview profile and `.env.preview`. Use the general `app:*` scripts to operate any app by ID; see [App operations](docs/DEVELOPMENT.md).
+The demo shortcuts use the Preview profile and `.env.preview`. Use the general `app:*` scripts to operate any app by ID, including apps owned by Creator Workspace:
+
+~~~sh
+npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+~~~
+
+See [App operations](docs/DEVELOPMENT.md).
 
 ## Ownership and configuration
 
