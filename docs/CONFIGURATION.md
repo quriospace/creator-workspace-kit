@@ -42,7 +42,7 @@ gh secret list -R quriospace/creator-workspace-kit -e Development
 gh variable list -R quriospace/creator-workspace-kit -e Development
 ```
 
-These commands show names only; GitHub does not expose stored secret values. A successful migration command is not sufficient evidence by itself. The migration tool in Creator Workspace now re-reads the target Environment after copying and reports whether each copied name is present. If a deployment still reports a required secret as missing, confirm that the value was supplied in the migration input file and that the migration target and deployment both name this repository's `Development` Environment. Do not place credentials in workflow variables or public build configuration.
+These commands show names only; GitHub does not expose stored secret values. A successful migration command is not sufficient evidence by itself. The migration tool in Creator Workspace reads both repository-scoped and environment-scoped secrets from its configured source repository, then writes them into the configured target Environment and re-reads the target to verify copied names. This matters because Creator Workspace may expose repository-level secrets to its own reusable workflow, while a consumer deployment reads credentials from the consumer repository's selected Environment. If a deployment still reports a required secret as missing, confirm that the value was supplied in the migration input file and that the migration source, target repository and target Environment are correct. Do not place credentials in workflow variables or public build configuration.
 
 ## Supabase and identity setup
 
