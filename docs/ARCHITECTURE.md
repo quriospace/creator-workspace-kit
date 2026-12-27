@@ -2,34 +2,33 @@
 
 ## Workspace layout
 
-Every repository is an ordinary workspace beneath one common parent:
+Each repository is an ordinary workspace beneath one common parent:
 
 ```text
-root/
-└── workspaces/
-    ├── creator-workspace/
-    └── creator-workspace-kit/
+workspaces/
+├── creator-workspace/
+└── <this-repository>/
 ```
 
-The kit root `package.json` registers Creator Workspace using a relative path, repository name and `main` branch. The same declaration drives local discovery and GitHub Actions checkout. There is no special platform pin file or platform-only workflow mode.
+The root `package.json` registers Creator Workspace using a relative path, repository name and `main` branch. The same declaration drives local discovery and GitHub Actions checkout.
 
 ## Ownership
 
 | Concern | Owner |
 | --- | --- |
-| Product behavior, routes, UI, Worker code and app dependencies | Application's source workspace |
+| Product behavior, routes, UI, Worker code and application dependencies | Application's source workspace |
 | Application manifest, build scripts, tests and live assertions | Application's source workspace |
 | CLI, registry, contracts, workspace discovery and generic operations | Creator Workspace platform |
 | Deployment, migration and runtime provider implementations | Creator Workspace platform |
-| Application infrastructure, credentials, domains and deployment targets | Executing consumer workspace |
-| GitHub Environments and deployment credentials | Executing consumer workspace |
-| End-user command workflow and reusable execution/reporting implementation | Creator Workspace (the consumer carries the same caller workflow) |
+| Infrastructure, credentials, domains and deployment targets | Executing workspace |
+| GitHub Environments and deployment credentials | Executing workspace |
+| End-user command workflow and reusable execution/reporting implementation | Shared Creator Workspace workflow |
 
-A workspace owns its source; it does not have to own the infrastructure where that source is deployed. The consumer workspace supplies the deployment account and application configuration for every selected app in its registered workspace graph.
+A workspace owns its source; it does not have to own the infrastructure where that source is deployed. This repository supplies the deployment account and configuration for any selected application in its registered workspace graph.
 
 ## Cross-workspace applications
 
-The CLI discovers applications in the current workspace and all registered workspaces. The consumer can list, build, test and deploy an application by ID regardless of which registered workspace owns its source:
+The CLI discovers applications in this repository and all registered workspaces. List, build, test and deploy an application by ID regardless of which registered workspace owns its source:
 
 ```sh
 npm run cw -- apps list
@@ -39,16 +38,16 @@ npm run cw -- workflow deploy --app identity-hub --profile preview --env-file .e
 npm run cw -- workflow deploy --app idea-garden --profile preview --env-file .env.preview
 ```
 
-The source workspace retains its application manifest, dependencies, build scripts, tests, Wrangler configuration and migrations. The platform installs dependencies separately in each workspace and runs the selected app's declared lifecycle. No source, lockfile or `node_modules` is copied or merged.
+The source workspace retains its application manifest, dependencies, build scripts, tests, Wrangler configuration and migrations. The platform installs dependencies separately in each workspace and runs the selected application's declared lifecycle. No source, lockfile or `node_modules` is copied or merged.
 
-This is how a consumer can deploy Creator Workspace-maintained applications into a different Cloudflare account. The selected app's Wrangler profile defines the deployment resources; the Cloudflare credentials and runtime configuration are supplied by the consumer's local environment or GitHub Environment.
+The selected app's deployment profile defines its deployment resources; Cloudflare credentials and runtime configuration come from this repository's local environment or GitHub Environment. This allows applications maintained by Creator Workspace to run in a separately owned Cloudflare account.
 
-## Identity and application dependencies
+## Identity dependencies
 
-Identity Hub is a deployable application in the Creator Workspace workspace graph. Applications that use shared identity depend on the Hub being deployed to the consumer's own account and configured for the consumer's domain.
+Identity Hub is an application in the Creator Workspace workspace graph. Applications using shared identity depend on the Hub being deployed to this repository's account and configured for its domains.
 
-For the reference Idea Garden application, deploy and configure Identity Hub first. Then configure the app's Identity Hub URL/host, allowed origin, cookie domain and Cloudflare Service Binding to point to the consumer's Identity Hub Worker. The app's source and manifest remain in Creator Workspace; its deployment and backing services belong to the consumer.
+For Idea Garden, deploy and configure Identity Hub first. Then configure the app's Identity Hub URL/host, allowed origin, cookie domain and Cloudflare Service Binding to point to this repository's Identity Hub Worker. Application source and manifest remain in Creator Workspace; deployment and backing services belong to this repository.
 
 ## GitHub Actions ownership
 
-The kit includes the same end-user `run-command.yml` workflow as Creator Workspace. That workflow routes `cw` and `npm run` commands to Creator Workspace's reusable command workflows and shared report publisher. GitHub executes the reusable workflow in the caller's context, so the kit's Development/Production Environments, deployment credentials and generated `GITHUB_TOKEN` govern the run—even when the selected application source is in another repository.
+The repository uses the same end-user `run-command.yml` as Creator Workspace. It routes `cw` and `npm run` commands to shared command workflows and the report publisher. GitHub executes reusable workflows in the caller's context, so this repository's Development/Production Environments, deployment credentials and generated `GITHUB_TOKEN` govern the run—even when application source is in another repository.

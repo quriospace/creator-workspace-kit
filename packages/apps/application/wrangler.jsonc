@@ -1,11 +1,9 @@
 {
-  "name": "starter-app",
+  "name": "application",
   "main": "./worker/index.mjs",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
-  "vars": {
-    "APP_ID": "starter-app"
-  },
+  "vars": { "APP_ID": "application" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

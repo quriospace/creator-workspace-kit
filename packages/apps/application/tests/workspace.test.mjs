@@ -10,7 +10,7 @@ const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
 
-test("root package registers Creator Workspace main and mirrors its end-user workflow", () => {
+test("workspace registers Creator Workspace and exposes the shared command workflow", () => {
   assert.equal(workspace.creatorWorkspace.contractVersion, 1);
   assert.equal(workspace.creatorWorkspace.appId, app.creatorWorkspaceApp.id);
   assert.deepEqual(workspace.workspaces, ["packages/apps/*"]);
@@ -18,18 +18,9 @@ test("root package registers Creator Workspace main and mirrors its end-user wor
   assert.equal(source.path, "../creator-workspace");
   assert.equal(source.repository, "quriospace/creator-workspace");
   assert.equal(source.ref, "main");
-  assert.equal(
-    workspace.overrides["@creator-workspace/platform-foundation"],
-    "file:../creator-workspace/packages/platform/foundation",
-  );
-  assert.equal(
-    workspace.overrides["@creator-workspace/platform-contracts"],
-    "file:../creator-workspace/packages/platform/contracts",
-  );
-  assert.equal(
-    workspace.overrides["@creator-workspace/provider-cloudflare-deployment"],
-    "file:../creator-workspace/packages/providers/cloudflare-deployment",
-  );
+  assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../creator-workspace/packages/platform/foundation");
+  assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../creator-workspace/packages/platform/contracts");
+  assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
   assert.match(workflow, /run-cw-command\.yml@main/);
   assert.match(workflow, /run-npm-command\.yml@main/);
   assert.match(workflow, /publish-report@main/);
@@ -43,36 +34,17 @@ test("root package registers Creator Workspace main and mirrors its end-user wor
   assert.equal(workspace.scripts["format:check"], undefined);
 });
 
-test("consumer configuration covers cross-workspace identity and deployment capabilities", () => {
-  for (const name of [
-    "CLOUDFLARE_ACCOUNT_ID",
-    "CLOUDFLARE_API_TOKEN",
-    "SUPABASE_URL",
-    "SUPABASE_PUBLISHABLE_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "DATA_DATABASE_URL",
-    "IDENTITY_PROVIDER_URL",
-    "IDENTITY_PROVIDER_PUBLISHABLE_KEY",
-    "IDENTITY_COOKIE_DOMAIN",
-    "IDENTITY_ALLOWED_APP_ORIGINS",
-    "IDENTITY_COOKIE_SECRET",
-    "IDENTITY_HUB_URL",
-    "IDENTITY_HUB_HOST",
-    "TURNSTILE_SITE_KEY",
-    "TURNSTILE_SECRET_KEY",
-    "TURNSTILE_SESSION_SECRET",
-    "AI_ENABLED",
-    "APP_CONFIG_IDENTITY_HUB_URL",
-  ]) {
+test("workspace configuration supports cross-workspace identity and deployment", () => {
+  for (const name of ["CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN","SUPABASE_URL","SUPABASE_PUBLISHABLE_KEY","SUPABASE_SERVICE_ROLE_KEY","DATA_DATABASE_URL","IDENTITY_PROVIDER_URL","IDENTITY_PROVIDER_PUBLISHABLE_KEY","IDENTITY_COOKIE_DOMAIN","IDENTITY_ALLOWED_APP_ORIGINS","IDENTITY_COOKIE_SECRET","IDENTITY_HUB_URL","IDENTITY_HUB_HOST","TURNSTILE_SITE_KEY","TURNSTILE_SECRET_KEY","TURNSTILE_SESSION_SECRET","AI_ENABLED","APP_CONFIG_IDENTITY_HUB_URL"]) {
     assert.match(environment, new RegExp("^" + name + "=", "m"), name);
   }
-  assert.match(readme, /applications discovered in its registered workspace graph/i);
+  assert.match(readme, /applications across a registered workspace graph/i);
   assert.match(readme, /--app identity-hub/);
   assert.match(readme, /--app idea-garden/);
   assert.match(development, /deploy Identity Hub before deploying Idea Garden/);
 });
 
-test("application identity uses the v2 app contract and matches the root app ID", () => {
+test("application identity uses the v2 contract and matches the workspace app ID", () => {
   assert.equal(app.creatorWorkspaceApp.contractVersion, 2);
   assert.equal(app.creatorWorkspaceApp.id, workspace.creatorWorkspace.appId);
 });
@@ -82,18 +54,7 @@ test("application declares tests, deployment profiles and its provider dependenc
   assert.deepEqual(app.creatorWorkspaceApp.tests.local[0].args, ["test"]);
   assert.equal(app.creatorWorkspaceApp.tests.live.preview, "./tests/live.mjs");
   assert.equal(app.creatorWorkspaceApp.tests.live.production, "./tests/live.mjs");
-  assert.deepEqual(app.creatorWorkspaceApp.deployment.profiles.preview.runtimeBindings.variables, [
-    "SOURCE_COMMIT",
-    "APP_ID",
-  ]);
+  assert.deepEqual(app.creatorWorkspaceApp.deployment.profiles.preview.runtimeBindings.variables, ["SOURCE_COMMIT", "APP_ID"]);
   assert.equal(app.dependencies["@creator-workspace/provider-cloudflare-deployment"], "^0.2.0");
-  assert.equal(
-    workspace.overrides["@creator-workspace/provider-cloudflare-deployment"],
-    "file:../creator-workspace/packages/providers/cloudflare-deployment",
-  );
   assert.equal(Object.hasOwn(app.dependencies, "@creator-workspace/platform-cli"), false);
-  assert.equal(
-    workspace.overrides["@creator-workspace/platform-contracts"],
-    "file:../creator-workspace/packages/platform/contracts",
-  );
 });

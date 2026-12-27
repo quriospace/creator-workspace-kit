@@ -1,18 +1,12 @@
 {
-  "name": "@creator-workspace/standalone-workspace",
+  "name": "@creator-workspace/consumer-workspace",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "packageManager": "npm@10.9.2",
-  "engines": {
-    "node": ">=22.0.0",
-    "npm": ">=10.0.0"
-  },
-  "workspaces": [
-    "packages/apps/*"
-  ],
+  "engines": { "node": ">=22.0.0", "npm": ">=10.0.0" },
+  "workspaces": ["packages/apps/*"],
   "scripts": {
-    "init": "node scripts/init.mjs",
     "cw": "node ../creator-workspace/packages/platform/cli/bin/cw.mjs",
     "cw:apps": "npm run cw -- apps",
     "cw:validate": "npm run cw -- validate packages",
@@ -32,13 +26,7 @@
   },
   "creatorWorkspace": {
     "contractVersion": 1,
-    "appId": "starter-app",
-    "workspaces": [
-      {
-        "path": "../creator-workspace",
-        "repository": "quriospace/creator-workspace",
-        "ref": "main"
-      }
-    ]
+    "appId": "application",
+    "workspaces": [{ "path": "../creator-workspace", "repository": "quriospace/creator-workspace", "ref": "main" }]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@creator-workspace/app-starter-app",
+  "name": "@creator-workspace/app-application",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
   },
   "creatorWorkspaceApp": {
     "contractVersion": 2,
-    "id": "starter-app",
+    "id": "application",
     "artifact": {
       "directory": "dist",
       "entry": "index.html"
