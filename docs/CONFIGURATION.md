@@ -2,13 +2,9 @@
 
 A consumer workspace supplies the infrastructure configuration and credentials for every application it operates—including applications discovered in registered workspaces. For example, deploying Creator Workspace's `identity-hub` or `idea-garden` from this repository uses this repository's Cloudflare account, Supabase project, GitHub Environments and secrets. The application source remains owned by its source workspace.
 
-Create GitHub Environments named exactly `Development` and `Production`. These Environments are used by the **`cw ...` command route only**:
+Create GitHub Environments named exactly `Development` and `Production`. Configure separate resources and credentials in each Environment, and add Production protection/reviewers according to your deployment policy.
 
-- PR-comment `cw ...` commands select **Development**.
-- Manual `cw ...` commands dispatched from `main` select **Production** and receive the deployment credentials/secrets configured there.
-- `npm run ...` commands do **not** attach either Environment and do not receive deployment credentials/secrets. This remains true for manual `npm run ...` dispatches from `main`; manual dispatch alone does not grant Production access.
-
-Configure separate resources and credentials in each Environment. Add Production protection/reviewers according to your deployment policy.
+The authoritative command-to-Environment mapping and credential boundary are documented in [Platform integration and security](PLATFORM_INTEGRATION.md#credential-boundaries).
 
 ## GitHub Environment variables
 

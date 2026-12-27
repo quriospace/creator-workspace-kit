@@ -47,6 +47,17 @@ The reusable workflow runs in the caller's context. This repository therefore ow
 
 ## Credential boundaries
 
+The command route determines whether deployment credentials are available. Manual dispatch does not itself grant privileges.
+
+| Command | Trigger | GitHub Environment | Deployment credentials |
+| --- | --- | --- | --- |
+| `cw ...` | PR comment | Development | Yes, subject to Environment protection |
+| `cw ...` | Manual dispatch from `main` | Production | Yes, subject to Environment protection |
+| `npm run ...` | PR comment | None | No |
+| `npm run ...` | Manual dispatch from `main` | None | No |
+
+The `cw ...` route is the only route that attaches a GitHub Environment. The `npm run ...` route runs the declared root npm script after workspace preparation and remains unprivileged even during manual dispatch from `main`. Both routes may publish a report; report publishing does not change the execution job's credential boundary.
+
 The caller workflow defaults to `permissions: {}`. Each command job grants the reusable workflow only `contents: read` and `pull-requests: read`. The reusable workflow scopes permissions by job:
 
 - The resolver job has `contents: read` and `pull-requests: read` for PR metadata lookup and source checkout.

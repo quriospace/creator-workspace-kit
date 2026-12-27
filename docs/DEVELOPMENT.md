@@ -99,12 +99,9 @@ Add the app under `packages/apps/<app-id>`, give it a unique ID, and declare the
 
 ## GitHub command workflow
 
-This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands beginning with `cw` or `npm run` through the shared execution and report-publishing workflows.
+This repository uses the same `.github/workflows/run-command.yml` as Creator Workspace `main`. It routes PR-comment and manual-dispatch commands through the shared execution and report-publishing workflows.
 
-- PR-comment `cw ...` commands use the caller repository's **Development** Environment.
-- Manual `cw ...` dispatches are restricted to `main` and use the **Production** Environment, including its configured deployment credentials/secrets.
-- The `npm run ...` route executes only the declared root npm script after registered workspace preparation. It does not attach Development or Production and receives no deployment credentials/secrets for either PR-comment or manual dispatch. For example, manually dispatching `npm run validate:workspace` remains unprivileged; it does not become a Production operation.
-- Both routes publish their command result through the shared report workflow; report publishing does not change the execution job's credential boundary.
+See [Platform integration and security](PLATFORM_INTEGRATION.md#credential-boundaries) for the authoritative command routing and credential boundary.
 
 ## Troubleshooting
 

@@ -50,6 +50,6 @@ Use the platform documentation index to find additional domain guides, orchestra
 
 - Never commit credentials, real environment files, generated artifacts or checked-out workspace contents.
 - Keep Development and Production resources and secrets separate.
-- Production credentials and the Production Environment are selected only by manually dispatched `cw ...` commands from `main`. The `npm run ...` route remains unprivileged and receives no deployment Environment or secrets, including during manual dispatch.
+- Follow [Platform integration and security](docs/PLATFORM_INTEGRATION.md#credential-boundaries) for the authoritative GitHub command routing and credential boundary; do not duplicate that policy here.
 - Database migrations remain explicit plan/apply operations.
 - Keep the local Creator Workspace checkout and reusable workflow references on `main`; do not pin platform source to a SHA or release.
