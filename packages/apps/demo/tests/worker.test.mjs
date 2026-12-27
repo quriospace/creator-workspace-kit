@@ -13,12 +13,34 @@ test("health endpoint reports configured app identity and deployed revision", as
   assert.equal(response.headers.get("cache-control"), "no-store");
 });
 
-test("GET requests are served by the assets binding", async () => {
+test("root requests resolve explicitly to the built index asset", async () => {
+  let requestedPath;
   const response = await createWorker().fetch(new Request("https://app.example/"), {
     APP_ID: "demo",
-    ASSETS: { fetch: async (request) => new Response("served " + new URL(request.url).pathname) },
+    ASSETS: {
+      fetch: async (request) => {
+        requestedPath = new URL(request.url).pathname;
+        return new Response("index asset");
+      },
+    },
   });
-  assert.equal(await response.text(), "served /");
+  assert.equal(requestedPath, "/index.html");
+  assert.equal(await response.text(), "index asset");
+});
+
+test("other GET requests are passed through to the assets binding", async () => {
+  let requestedPath;
+  const response = await createWorker().fetch(new Request("https://app.example/styles.css"), {
+    APP_ID: "demo",
+    ASSETS: {
+      fetch: async (request) => {
+        requestedPath = new URL(request.url).pathname;
+        return new Response("stylesheet");
+      },
+    },
+  });
+  assert.equal(requestedPath, "/styles.css");
+  assert.equal(await response.text(), "stylesheet");
 });
 
 test("non-read requests are rejected", async () => {

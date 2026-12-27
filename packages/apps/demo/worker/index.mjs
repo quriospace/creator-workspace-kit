@@ -31,6 +31,14 @@ export function createWorker() {
         );
       }
 
+      if (url.pathname === "/") {
+        url.pathname = "/index.html";
+        return env.ASSETS.fetch(new Request(url, {
+          method: request.method,
+          headers: request.headers,
+        }));
+      }
+
       return env.ASSETS.fetch(request);
     },
   };
