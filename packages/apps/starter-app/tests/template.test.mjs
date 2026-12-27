@@ -15,7 +15,23 @@ test("root package registers Creator Workspace main and reusable workflow main",
   assert.equal(source.path, "../creator-workspace");
   assert.equal(source.repository, "quriospace/creator-workspace");
   assert.equal(source.ref, "main");
+  assert.equal(
+    workspace.overrides["@creator-workspace/platform-foundation"],
+    "file:../creator-workspace/packages/platform/foundation",
+  );
+  assert.equal(
+    workspace.overrides["@creator-workspace/platform-contracts"],
+    "file:../creator-workspace/packages/platform/contracts",
+  );
+  assert.equal(
+    workspace.overrides["@creator-workspace/provider-cloudflare-deployment"],
+    "file:../creator-workspace/packages/providers/cloudflare-deployment",
+  );
   assert.match(workflow, /run-cw-command\.yml@main/);
+  assert.match(workflow, /publish-report@main/);
+  assert.match(workflow, /pull-requests: read/);
+  assert.match(workflow, /pull-requests: write/);
+  assert.doesNotMatch(workflow, /\/cw /);
 });
 
 test("application identity uses the v2 app contract and matches the root app ID", () => {

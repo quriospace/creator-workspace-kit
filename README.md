@@ -21,7 +21,7 @@ The kit owns application source and its root `package.json`. Creator Workspace o
 2. Clone Creator Workspace's `main` branch into the sibling `../creator-workspace` directory.
 3. Install dependencies independently in each workspace (see [getting started](docs/GETTING_STARTED.md)).
 4. Initialize the app with `npm run init -- --id my-product --name "My Product"`.
-5. Configure GitHub Environments and required secrets (see [configuration](docs/CONFIGURATION.md)).
+5. Configure only the deployment settings your application needs (see [configuration](docs/CONFIGURATION.md)).
 6. Run `npm test`, `npm run build`, and `npm run format:check`.
 7. Open a PR and comment `cw test --app my-product`.
 8. Deploy Preview with `cw workflow deploy --app my-product`.
@@ -40,9 +40,9 @@ npm run format:check
 
 ## How execution works
 
-The kit workflow is a thin trigger adapter. It calls the reusable workflow in Creator Workspace `main`. GitHub loads the reusable workflow and composite orchestration actions directly, without a separate checkout for workflow scripts. The runner checks out the caller and all registered workspaces beneath `root/workspaces`; the Creator Workspace `main` checkout supplies the current CLI and platform packages. Dependencies are installed independently in each workspace, and the command runs from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
+The kit workflow is a thin trigger and result-publishing adapter. It calls the reusable execution workflow in Creator Workspace `main`, then uses the shared report-publishing action for PR comments. GitHub loads the reusable workflow and its composite actions directly, without a separate checkout for workflow scripts. The runner checks out the caller and all registered workspaces beneath `root/workspaces`; the Creator Workspace `main` checkout supplies the current CLI and platform packages. Dependencies are installed independently in each workspace, and the command runs from the caller workspace. It does not copy app source, merge lockfiles or share `node_modules`.
 
-Start with the [documentation index](docs/README.md) for the authoritative guide by topic. Detailed operational guidance is organized here:
+Start with the [documentation index](docs/README.md) for the authoritative guide by topic:
 
 - [Getting started](docs/GETTING_STARTED.md)
 - [Architecture and ownership](docs/ARCHITECTURE.md)

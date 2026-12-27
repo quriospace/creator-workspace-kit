@@ -16,15 +16,45 @@ jobs:
   command:
     if: >-
       ${{ (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-          (startsWith(github.event.comment.body, 'cw ') || startsWith(github.event.comment.body, '/cw '))) ||
+          startsWith(github.event.comment.body, 'cw ')) ||
           (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-          (startsWith(inputs.command, 'cw ') || startsWith(inputs.command, '/cw '))) }}
+          startsWith(inputs.command, 'cw ')) }}
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: read
     uses: quriospace/creator-workspace/.github/workflows/run-cw-command.yml@main
     with:
       command: ${{ github.event.comment.body || inputs.command }}
       event-name: ${{ github.event_name }}
       pr-number: ${{ github.event.issue.number || 0 }}
       comment-author-association: ${{ github.event.comment.author_association || '' }}
+
+  publish:
+    needs: command
+    if: >-
+      ${{ always() && github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request && startsWith(github.event.comment.body, 'cw ') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download command report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: cw-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}
+
+      - name: Publish command result
+        uses: quriospace/creator-workspace/.github/actions/publish-report@main
+        with:
+          report-file: ${{ runner.temp }}/cw-command-report.json
+          sha: ${{ needs.command.outputs.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ github.event.issue.number }}
+          command: ${{ github.event.comment.body }}

@@ -11,7 +11,7 @@ root/
     └── creator-workspace-kit/
 ```
 
-The kit root `package.json` registers Creator Workspace using a relative path, repository name and `main` branch. The same declaration drives local registry discovery and GitHub Actions checkout. There is no special `.creator-platform.json` file or platform-only workflow mode.
+The kit root `package.json` registers Creator Workspace using a relative path, repository name and `main` branch. The same declaration drives local registry discovery and GitHub Actions checkout. There is no special platform pin file or platform-only workflow mode.
 
 ## Ownership
 
@@ -22,8 +22,8 @@ The kit root `package.json` registers Creator Workspace using a relative path, r
 | CLI, registry, contracts and workspace discovery | Creator Workspace |
 | Generic operation execution and orchestration | Creator Workspace |
 | Deployment, migration and runtime providers | Creator Workspace |
-| Shared GitHub command workflow, diagnostics and reporting | Creator Workspace |
-| PR-comment/manual-dispatch triggers | Calling workspace |
+| Shared command execution, diagnostics and report generation | Creator Workspace |
+| PR-comment/manual-dispatch triggers and result publishing adapter | Calling workspace |
 
 ## Execution
 
@@ -33,4 +33,4 @@ Each workspace retains its own package manifest, lockfile and `node_modules`. Re
 
 ## GitHub Actions ownership
 
-This repository owns only its PR-comment and manual-dispatch trigger. Creator Workspace owns the reusable workflow, composite actions and execution implementation. Both the workflow reference and runtime CLI workspace follow Creator Workspace `main`. For the exact trigger rules, job permissions, artifacts and credential boundaries, see [Platform integration](PLATFORM_INTEGRATION.md).
+This repository owns only its PR-comment/manual-dispatch triggers and the thin result-publishing adapter. Creator Workspace owns the reusable workflow, composite actions, command execution and report generation. Both the workflow reference and runtime CLI workspace follow Creator Workspace `main`.
