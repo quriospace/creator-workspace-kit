@@ -19,7 +19,7 @@
     "app:test": "npm run cw -- test",
     "app:test:live": "npm run cw -- test:live",
     "app:deploy:dry-run": "npm run cw -- workflow deploy --dry-run",
-    "app:deploy": "SOURCE_COMMIT=$(git rev-parse HEAD) npm run cw -- workflow deploy",
+    "app:deploy": "npm run cw -- workflow deploy",
     "demo:resolve": "npm run apps:resolve -- --app demo",
     "demo:validate": "npm run cw -- validate packages --package @creator-workspace/app-demo --env-file .env.preview",
     "demo:build": "npm run app:build -- --app demo --env-file .env.preview",

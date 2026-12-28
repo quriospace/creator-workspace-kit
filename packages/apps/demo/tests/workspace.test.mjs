@@ -22,9 +22,9 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(source.path, "../creator-workspace");
   assert.equal(source.repository, "quriospace/creator-workspace");
   assert.equal(source.ref, "main");
-  assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../../../../creator-workspace/packages/platform/foundation");
-  assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../../../../creator-workspace/packages/platform/contracts");
-  assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../../../../creator-workspace/packages/providers/cloudflare-deployment");
+  assert.equal(workspace.overrides["@creator-workspace/platform-foundation"], "file:../creator-workspace/packages/platform/foundation");
+  assert.equal(workspace.overrides["@creator-workspace/platform-contracts"], "file:../creator-workspace/packages/platform/contracts");
+  assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
   assert.equal(lock.packages["node_modules/@creator-workspace/provider-cloudflare-deployment"].resolved, "../creator-workspace/packages/providers/cloudflare-deployment");
 
   for (const name of ["apps:list", "apps:resolve", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run", "validate:workspace"]) {
