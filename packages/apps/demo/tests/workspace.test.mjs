@@ -53,13 +53,8 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.match(workspace.scripts["demo:validate"], /validate apps --app demo/);
   assert.doesNotMatch(workflow, /validate-full|prepare-workspaces@main/);
   assert.equal(workspace.scripts["validate:full"], undefined);
-  assert.match(validation, /Consumer workspace tests/);
-  assert.match(validation, /Demo application validation/);
-  assert.match(validation, /Registered Identity Hub resolution/);
-  assert.match(validation, /Registered Idea Garden resolution/);
-  assert.match(validation, /\[\$\{index \+ 1\}\/\$\{commands\.length\}\] \[\$\{type\.toUpperCase\(\)\}\]/);
-  assert.equal((validation.match(/\["run", "cw", "--"/g) ?? []).length, 5);
-  assert.doesNotMatch(validation, /\["run", "(?:apps:list|apps:resolve|demo:resolve|app:|demo:)/);
+  assert.equal(workspace.scripts.validate, "npm run cw -- validate apps --app demo");
+  assert.equal(workspace.scripts["validate:workspace"], undefined);
   assert.match(appIgnore, /^\.creator-workspace\/$/m);
   assert.match(appIgnore, /^dist\/$/m);
 });
