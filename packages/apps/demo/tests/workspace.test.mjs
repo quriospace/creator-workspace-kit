@@ -26,7 +26,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(workspace.overrides["@creator-workspace/provider-cloudflare-deployment"], "file:../creator-workspace/packages/providers/cloudflare-deployment");
   assert.equal(lock.packages["node_modules/@creator-workspace/provider-cloudflare-deployment"].resolved, "../creator-workspace/packages/providers/cloudflare-deployment");
 
-  for (const name of ["apps:list", "apps:resolve", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run", "validate:workspace"]) {
+  for (const name of ["apps:list", "apps:resolve", "app:build", "app:test", "app:test:live", "app:deploy", "app:deploy:dry-run", "identity:deploy", "identity:deploy:dry-run", "validate"]) {
     assert.equal(typeof workspace.scripts[name], "string", name);
   }
   for (const name of ["demo:resolve", "demo:validate", "demo:build", "demo:test", "demo:test:live", "demo:deploy", "demo:deploy:dry-run"]) {
