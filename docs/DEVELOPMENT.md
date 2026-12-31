@@ -45,15 +45,15 @@ For Idea Garden, deploy Identity Hub before deploying Idea Garden.
 ## Discover and operate registered apps
 
 ~~~sh
-npm run apps:list
-npm run apps:resolve -- --app identity-hub
-npm run apps:resolve -- --app idea-garden
-npm run app:build -- --app identity-hub
-npm run app:test -- --app identity-hub
-npm run app:test:live -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy -- --app identity-hub --profile preview --env-file .env.preview
-npm run app:deploy -- --app idea-garden --profile preview --env-file .env.preview
+npm run cw:apps:list
+npm run cw:apps:resolve -- --app identity-hub
+npm run cw:apps:resolve -- --app idea-garden
+npm run cw:build -- --app identity-hub
+npm run cw:test -- --app identity-hub
+npm run cw:test:live -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy:dry-run -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy -- --app identity-hub --profile preview --env-file .env.preview
+npm run cw:workflow:deploy -- --app idea-garden --profile preview --env-file .env.preview
 ~~~
 
 Each app keeps its own manifest, dependencies, build/test declarations, provider requirements and deployment profiles. This workspace supplies the account credentials and environment values used for deployment. See [Configuration](CONFIGURATION.md).
@@ -74,7 +74,7 @@ Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep ea
 
 ## Troubleshooting
 
-- **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
+- **App not found:** run `npm run cw:apps:list` and check the root workspace registration and source app manifest.
 - **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run `npm run demo:validate` for the demo app.
 - **Provider package cannot resolve:** verify that the app declares the dependency and that workspace preparation/install completed.
 - **Deployment targets the wrong account:** check which local env file or GitHub Environment supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
