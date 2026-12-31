@@ -2,15 +2,15 @@
 
 Run these commands from this repository root. The root scripts are the consumer-facing shortcuts for apps in this workspace and its registered workspaces. For the complete command syntax and option behavior, use the authoritative [Creator Workspace CLI reference](https://github.com/quriospace/creator-workspace/blob/main/docs/CLI.md).
 
-## Workspace validation
+## Consumer workspace validation
 
 Run the consumer workspace integrity checks:
 
 ~~~sh
-npm run validate:workspace
+npm run validate
 ~~~
 
-This checks the root workspace and registered application integration without deploying apps or running live tests against deployed infrastructure. The script is maintained in this repository; update it when consumer-specific validation requirements change.
+This validates the demo application owned by this repository: its application contract, required unit tests and native build. The platform CLI executes those checks against this workspace's app; this command does not run Creator Workspace's own package, platform or integration tests, nor validate apps registered from other workspaces.
 
 ## Demo shortcuts
 
@@ -27,7 +27,7 @@ npm run demo:deploy
 ~~~
 
 - `demo:resolve` resolves the demo app.
-- `demo:validate` validates the demo app contract, runs its required script checks and performs its native build.
+- `demo:validate` validates the demo app contract, runs its required script checks and performs its native build using `.env.preview`. The root `npm run validate` performs the same app validation without requiring the Preview environment file.
 - `demo:test` and `demo:build` remain available as standalone test/build commands.
 - `demo:test:live` verifies an already deployed Preview app.
 - `demo:deploy:dry-run` performs deployment preflight without uploading.

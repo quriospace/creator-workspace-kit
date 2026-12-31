@@ -12,6 +12,7 @@ The disposable demo app is a reference for trying the setup with your own infras
 
 ~~~sh
 npm ci
+npm run validate
 npm run apps:list
 npm run identity:deploy:dry-run
 npm run identity:deploy

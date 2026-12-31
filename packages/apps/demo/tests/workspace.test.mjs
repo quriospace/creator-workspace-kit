@@ -6,7 +6,6 @@ const root = new URL("../../../../", import.meta.url);
 const workspace = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
 const app = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const workflow = await readFile(new URL(".github/workflows/run-command.yml", root), "utf8");
-const validation = await readFile(new URL("scripts/validate.mjs", root), "utf8");
 const environment = await readFile(new URL(".env.sample", root), "utf8");
 const readme = await readFile(new URL("README.md", root), "utf8");
 const development = await readFile(new URL("docs/DEVELOPMENT.md", root), "utf8");
@@ -73,7 +72,7 @@ test("workspace configuration supports cross-workspace identity and deployment",
   assert.match(readme, /--app identity-hub/);
   assert.match(readme, /--app idea-garden/);
   assert.match(development, /deploy Identity Hub before deploying Idea Garden/);
-  assert.match(development, /npm run validate:workspace/);
+  assert.match(development, /npm run validate/);
 });
 
 test("demo app uses the v2 contract and matches the workspace demo ID", () => {
