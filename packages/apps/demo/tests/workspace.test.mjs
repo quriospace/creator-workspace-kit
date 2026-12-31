@@ -33,7 +33,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
     assert.equal(typeof workspace.scripts[name], "string", name);
     if (name !== "demo:resolve" && name !== "demo:validate") assert.match(workspace.scripts[name], /\.env\.preview/, name);
   }
-  for (const name of ["cw:validate", "cw:migrate", "cw:workflow", "cw:diagnostics", "cw:workspaces", "app:validate"]) {
+  for (const name of ["cw:validate", "cw:migrate", "cw:workflow", "cw:diagnostics", "cw:workspaces"]) {
     assert.equal(workspace.scripts[name], undefined, name);
   }
 
@@ -50,7 +50,8 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(workspace.scripts["format:check"], undefined);
   assert.match(workspace.scripts["identity:deploy"], /--app identity-hub/);
   assert.match(workspace.scripts["identity:deploy:dry-run"], /--app identity-hub/);
-  assert.match(workspace.scripts["demo:validate"], /validate apps --app demo/);
+  assert.equal(workspace.scripts["app:validate"], "npm run cw -- validate apps");
+  assert.equal(workspace.scripts["demo:validate"], "npm run app:validate -- --app demo --env-file .env.preview");
   assert.doesNotMatch(workflow, /validate-full|prepare-workspaces@main/);
   assert.equal(workspace.scripts["validate:full"], undefined);
   assert.equal(workspace.scripts.validate, "npm run cw -- validate apps --app demo");
