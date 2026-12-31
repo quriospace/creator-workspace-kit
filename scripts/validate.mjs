@@ -5,9 +5,7 @@ const commands = [
   { type: "npm", label: "Consumer workspace builds", command: "npm", args: ["run", "build"] },
   { type: "cw", label: "Registered application discovery", command: "npm", args: ["run", "cw", "--", "apps", "list"] },
   { type: "cw", label: "Demo application resolution", command: "npm", args: ["run", "cw", "--", "apps", "resolve", "--app", "demo"] },
-  { type: "cw", label: "Demo package validation", command: "npm", args: ["run", "cw", "--", "validate", "packages", "--package", "@creator-workspace/app-demo"] },
-  { type: "cw", label: "Demo application tests", command: "npm", args: ["run", "cw", "--", "test", "--app", "demo"] },
-  { type: "cw", label: "Demo application build", command: "npm", args: ["run", "cw", "--", "build", "--app", "demo"] },
+  { type: "cw", label: "Demo application validation", command: "npm", args: ["run", "cw", "--", "validate", "apps", "--app", "demo"] },
   { type: "cw", label: "Registered Identity Hub resolution", command: "npm", args: ["run", "cw", "--", "apps", "resolve", "--app", "identity-hub"] },
   { type: "cw", label: "Registered Idea Garden resolution", command: "npm", args: ["run", "cw", "--", "apps", "resolve", "--app", "idea-garden"] }
 ];

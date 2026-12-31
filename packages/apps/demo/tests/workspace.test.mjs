@@ -51,7 +51,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.equal(workspace.scripts["format:check"], undefined);
   assert.match(workspace.scripts["identity:deploy"], /--app identity-hub/);
   assert.match(workspace.scripts["identity:deploy:dry-run"], /--app identity-hub/);
-  assert.match(workspace.scripts["demo:validate"], /validate packages --package @creator-workspace\/app-demo/);
+  assert.match(workspace.scripts["demo:validate"], /validate apps --app demo/);
   assert.doesNotMatch(workflow, /validate-full|prepare-workspaces@main/);
   assert.equal(workspace.scripts["validate:full"], undefined);
   assert.match(validation, /Consumer workspace tests/);
@@ -59,7 +59,7 @@ test("workspace registers Creator Workspace and exposes consumer app commands", 
   assert.match(validation, /Registered Identity Hub resolution/);
   assert.match(validation, /Registered Idea Garden resolution/);
   assert.match(validation, /\[\$\{index \+ 1\}\/\$\{commands\.length\}\] \[\$\{type\.toUpperCase\(\)\}\]/);
-  assert.equal((validation.match(/\["run", "cw", "--"/g) ?? []).length, 7);
+  assert.equal((validation.match(/\["run", "cw", "--"/g) ?? []).length, 5);
   assert.doesNotMatch(validation, /\["run", "(?:apps:list|apps:resolve|demo:resolve|app:|demo:)/);
   assert.match(appIgnore, /^\.creator-workspace\/$/m);
   assert.match(appIgnore, /^dist\/$/m);
@@ -79,7 +79,8 @@ test("workspace configuration supports cross-workspace identity and deployment",
 test("demo app uses the v2 contract and matches the workspace demo ID", () => {
   assert.equal(app.creatorWorkspaceApp.contractVersion, 2);
   assert.equal(app.creatorWorkspaceApp.id, workspace.creatorWorkspace.appId);
-  assert.deepEqual(app.creatorWorkspaceValidation.groups.must, ["test", "build"]);
+  assert.equal(app.creatorWorkspaceValidation, undefined);
+  assert.equal(app.scripts.test, "node --test tests/*.test.mjs");
 });
 
 test("demo app declares lifecycle, provider and deployment profiles", () => {

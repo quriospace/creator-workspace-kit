@@ -27,8 +27,8 @@ npm run demo:deploy
 ~~~
 
 - `demo:resolve` resolves the demo app.
-- `demo:validate` validates the consumer-owned demo package.
-- `demo:build` and `demo:test` run its local lifecycle.
+- `demo:validate` validates the demo app contract, runs its required script checks and performs its native build.
+- `demo:test` and `demo:build` remain available as standalone test/build commands.
 - `demo:test:live` verifies an already deployed Preview app.
 - `demo:deploy:dry-run` performs deployment preflight without uploading.
 - `demo:deploy` deploys to Preview and verifies the returned URL.
