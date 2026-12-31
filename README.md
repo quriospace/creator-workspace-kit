@@ -17,8 +17,6 @@ npm run identity:deploy:dry-run
 npm run identity:deploy
 npm run demo:resolve
 npm run demo:validate
-npm run demo:test
-npm run demo:build
 npm run demo:deploy:dry-run
 npm run demo:deploy
 ~~~

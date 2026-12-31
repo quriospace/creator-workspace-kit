@@ -27,8 +27,8 @@ npm run demo:deploy
 ~~~
 
 - `demo:resolve` resolves the demo app.
-- `demo:validate` validates the consumer-owned demo package.
-- `demo:build` and `demo:test` run its local lifecycle.
+- `demo:validate` validates the demo app contract, runs its required script checks and performs its native build.
+- `demo:test` and `demo:build` remain available as standalone test/build commands.
 - `demo:test:live` verifies an already deployed Preview app.
 - `demo:deploy:dry-run` performs deployment preflight without uploading.
 - `demo:deploy` deploys to Preview and verifies the returned URL.
@@ -75,7 +75,7 @@ Use `packages/apps/demo` as a disposable reference, not as a dependency. Keep ea
 ## Troubleshooting
 
 - **App not found:** run `npm run apps:list` and check the root workspace registration and source app manifest.
-- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run its package validation.
+- **App contract fails:** inspect the app's `creatorWorkspaceApp` declaration and run `npm run demo:validate` for the demo app.
 - **Provider package cannot resolve:** verify that the app declares the dependency and that workspace preparation/install completed.
 - **Deployment targets the wrong account:** check which local env file or GitHub Environment supplied `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 - **Live verification fails:** confirm the deployed URL and that the health endpoint reports the expected app ID and source commit.
